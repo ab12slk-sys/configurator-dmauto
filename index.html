@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DM Auto – Configurator Ulei Ravenol &amp; Filtre MANN / MAHLE</title>
-  <meta name="description" content="Configurator ulei motor RAVENOL, transmisie, lichid frână, antigel și filtre MANN-FILTER / MAHLE de la DM Auto Sebeș." />
+  <meta name="description" content="Configurator ulei motor RAVENOL, transmisie, lichid frână, antigel și filtre MANN-FILTER / MAHLE cu coș de pachet și asistent AI WhatsApp — DM Auto Sebeș." />
 
   <!-- Font Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,13 +23,19 @@
           colors: {
             dm: {
               bg: '#0c0d10',
-              card: '#14161b',
-              cardInner: '#1a1d24',
-              border: '#23262f',
-              borderHover: '#323642',
+              card: '#15171c',
+              row: '#1b1e25',
+              border: '#262a34',
+              borderHover: '#373c4a',
               yellow: '#FFE100',
-              yellowHover: '#E6CB00',
-              muted: '#8b92a5'
+              yellowHover: '#e6cb00',
+              darkText: '#0b0b0d',
+              wa: '#25D366',
+              waDark: '#0b141a',
+              waPanel: '#111b21',
+              waBubbleIn: '#202c33',
+              waBubbleOut: '#005c4b',
+              muted: '#9ca3af'
             }
           }
         }
@@ -41,21 +47,20 @@
     body {
       background-color: #0c0d10;
       color: #f3f4f6;
+      overflow-x: hidden;
     }
 
-    /* Custom Select Arrow for Dark Mode */
     select.dm-select {
       appearance: none;
       -webkit-appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%238b92a5' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5' /%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239ca3af' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5' /%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 0.85rem center;
       background-size: 1rem;
     }
 
-    /* Subtle radial amber/yellow glow behind Motor card header */
     .motor-card-glow {
-      background: radial-gradient(circle at 15% 0%, rgba(255, 225, 0, 0.07) 0%, rgba(20, 22, 27, 1) 48%);
+      background: radial-gradient(circle at 12% 0%, rgba(255, 225, 0, 0.08) 0%, rgba(21, 23, 28, 1) 46%);
     }
 
     @keyframes fadeIn {
@@ -63,207 +68,200 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade {
-      animation: fadeIn 0.24s ease-out forwards;
+      animation: fadeIn 0.22s ease-out forwards;
     }
 
-    /* ================= WHATSAPP AI WIDGET STYLES ================= */
     @keyframes waPulse {
       0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); }
       70% { box-shadow: 0 0 0 14px rgba(37, 211, 102, 0); }
       100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
     }
-    .wa-fab-pulse {
-      animation: waPulse 2.4s infinite;
+    .wa-pulse {
+      animation: waPulse 2.2s infinite;
     }
 
-    .wa-chat-bg {
-      background-color: #0b141a;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 18px 18px;
-    }
-
-    .wa-scroll::-webkit-scrollbar {
-      width: 5px;
-    }
-    .wa-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .wa-scroll::-webkit-scrollbar-thumb {
-      background: #2a3942;
-      border-radius: 9999px;
-    }
-
-    @keyframes typingBounce {
-      0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
-      30% { transform: translateY(-4px); opacity: 1; }
-    }
-    .typing-dot {
-      animation: typingBounce 1.1s infinite ease-in-out;
-    }
-    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0c0d10; }
+    ::-webkit-scrollbar-thumb { background: #262a34; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #373c4a; }
   </style>
 </head>
-<body class="bg-dm-bg text-gray-100 font-sans antialiased min-h-screen flex flex-col selection:bg-dm-yellow selection:text-dm-bg">
+<body class="bg-dm-bg text-gray-100 font-sans antialiased min-h-screen flex flex-col selection:bg-dm-yellow selection:text-dm-darkText">
 
-  <!-- ================= TOP STICKY HEADER ================= -->
-  <header class="sticky top-0 z-50 bg-dm-bg/95 backdrop-blur-md border-b border-dm-border">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+  <!-- ================= STICKY TOP HEADER ================= -->
+  <header class="sticky top-0 z-40 bg-dm-bg/95 backdrop-blur-md border-b border-dm-border">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
 
-      <!-- Stânga: Logo DM Auto + Divider + CONFIGURATOR -->
-      <a href="#top" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;" class="flex items-center gap-3 group shrink-0">
-        <div class="w-10 h-10 rounded-lg overflow-hidden ring-1 ring-dm-yellow/40 shrink-0 bg-dm-yellow shadow-sm">
+      <!-- Left: DM Auto Logo + CONFIGURATOR badge -->
+      <a href="#top" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+        <div class="w-10 h-10 rounded-lg overflow-hidden ring-1 ring-dm-yellow/50 shrink-0 bg-dm-yellow shadow-sm">
           <img
             src="logo_dmauto.jpg"
             alt="DM Auto"
             class="w-full h-full object-cover"
-            onerror="replaceWithDmLogoSvg(this)"
+            onerror="applyDmLogoFallback(this)"
           />
         </div>
         <span class="h-6 w-px bg-dm-border hidden sm:block"></span>
         <div class="flex flex-col">
-          <span class="text-xs sm:text-sm font-extrabold tracking-[0.18em] text-gray-200 group-hover:text-dm-yellow transition uppercase">
-            CONFIGURATOR
-          </span>
-          <span class="text-[10px] font-semibold text-dm-muted hidden sm:block">
-            DM Auto Sebeș
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs sm:text-sm font-black tracking-[0.16em] text-white group-hover:text-dm-yellow transition uppercase">
+              CONFIGURATOR
+            </span>
+            <span class="hidden md:inline-block text-[10px] font-extrabold bg-dm-yellow/15 text-dm-yellow border border-dm-yellow/30 px-1.5 py-0.5 rounded">
+              V2
+            </span>
+          </div>
+          <span class="text-[10px] font-medium text-dm-muted hidden sm:block">
+            Ulei RAVENOL &amp; Filtre MANN / MAHLE
           </span>
         </div>
       </a>
 
-      <!-- Centru: Navigație curată -->
-      <nav class="hidden md:flex items-center gap-7 text-sm font-semibold">
-        <a href="#top" class="text-white border-b-2 border-dm-yellow py-5 -mb-[2px]">
-          Ulei și filtre
-        </a>
-        <a href="#service-sebes" class="text-dm-muted hover:text-white transition py-5">
-          Service Sebeș
-        </a>
-      </nav>
-
-      <!-- Dreapta: Buton galben pill Magazin -->
-      <div class="flex items-center gap-2.5">
-        <a href="tel:0758430905"
-           class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-gray-300 hover:text-dm-yellow transition px-3 py-2 rounded-full border border-dm-border hover:border-dm-borderHover">
-          <svg class="w-3.5 h-3.5 text-dm-yellow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-          </svg>
-          <span>0758 430 905</span>
-        </a>
+      <!-- Right: Magazin Link + Cart Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
         <a href="https://www.dmauto.ro" target="_blank" rel="noopener noreferrer"
-           class="inline-flex items-center gap-1.5 bg-dm-yellow hover:bg-dm-yellowHover text-dm-bg font-extrabold text-xs sm:text-sm px-5 py-2 rounded-full transition shadow-sm">
-          <span>Magazin</span>
+           class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-gray-300 hover:text-dm-yellow transition px-3 py-2 rounded-full border border-dm-border hover:border-dm-borderHover">
+          <span>Magazin dmauto.ro</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+          </svg>
         </a>
+
+        <!-- Prominent Cart Button -->
+        <button id="headerCartBtn" type="button" onclick="openCartDrawer()"
+                class="inline-flex items-center gap-2 bg-dm-yellow hover:bg-dm-yellowHover text-dm-darkText font-extrabold text-xs sm:text-sm px-3.5 sm:px-4 py-2 rounded-full transition shadow-md active:scale-95">
+          <span class="text-base leading-none">🛒</span>
+          <span id="headerCartText">Coș (0)</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- ================= SELECTOR BAR (4 DROPDOWN-URI ÎN CASCADĂ) ================= -->
-  <section id="top" class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-3">
+  <!-- ================= SELECTOR BAR (DROPDOWNS + QUICK SEARCH) ================= -->
+  <section id="top" class="max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 pb-2">
     <div class="bg-dm-card border border-dm-border rounded-2xl p-4 sm:p-5 shadow-xl">
 
-      <!-- 4 Dropdown-uri pe 1 rând pe desktop, 1-2 pe mobil -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <!-- 1. Marcă -->
+      <!-- Quick Search Bar -->
+      <div class="relative mb-3.5">
+        <div class="relative">
+          <svg class="w-4 h-4 text-dm-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <input
+            id="quickSearchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Caută rapid după cod motor sau model (ex: BWA, CRLB, N47, K9K, CZEA, OM651)..."
+            class="w-full bg-dm-bg border border-dm-border hover:border-dm-borderHover focus:border-dm-yellow focus:outline-none text-white placeholder-dm-muted text-sm font-medium rounded-xl pl-10 pr-10 py-2.5 transition"
+          />
+          <button id="clearSearchBtn" type="button" onclick="clearQuickSearch()"
+                  class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-dm-muted hover:text-white text-xs font-bold px-1.5 py-0.5 rounded">
+            ✕
+          </button>
+        </div>
+
+        <!-- Instant Autocomplete Dropdown -->
+        <div id="searchResultsBox" class="hidden absolute left-0 right-0 mt-1.5 bg-dm-card border border-dm-borderHover rounded-xl shadow-2xl z-30 max-h-64 overflow-y-auto divide-y divide-dm-border/70">
+        </div>
+      </div>
+
+      <!-- 4 Cascading Dropdowns -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         <div>
           <label for="selectBrand" class="sr-only">Marcă</label>
           <select id="selectBrand"
-                  class="dm-select w-full bg-dm-bg border border-dm-border hover:border-dm-borderHover focus:border-dm-yellow focus:outline-none text-white text-sm font-semibold rounded-xl px-3.5 py-3 pr-9 transition cursor-pointer">
-            <option value="">Alege marca...</option>
+                  class="dm-select w-full bg-dm-bg border border-dm-border hover:border-dm-borderHover focus:border-dm-yellow focus:outline-none text-white text-sm font-semibold rounded-xl px-3.5 py-2.5 pr-9 transition cursor-pointer">
+            <option value="">1. Alege marca...</option>
           </select>
         </div>
-
-        <!-- 2. Model -->
         <div>
           <label for="selectModel" class="sr-only">Model</label>
           <select id="selectModel"
-                  class="dm-select w-full bg-dm-bg border border-dm-border hover:border-dm-borderHover focus:border-dm-yellow focus:outline-none text-white text-sm font-semibold rounded-xl px-3.5 py-3 pr-9 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
-            <option value="">Alege modelul...</option>
+                  class="dm-select w-full bg-dm-bg border border-dm-border hover:border-dm-borderHover focus:border-dm-yellow focus:outline-none text-white text-sm font-semibold rounded-xl px-3.5 py-2.5 pr-9 transition cursor-pointer disabled:opacity-40">
+            <option value="">2. Alege modelul...</option>
           </select>
         </div>
-
-        <!-- 3. Motorizare -->
         <div>
           <label for="selectEngine" class="sr-only">Motorizare</label>
           <select id="selectEngine"
-                  class="dm-select w-full bg-dm-bg border border-dm-border hover:border-dm-borderHover focus:border-dm-yellow focus:outline-none text-white text-sm font-semibold rounded-xl px-3.5 py-3 pr-9 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
-            <option value="">Alege motorizarea...</option>
+                  class="dm-select w-full bg-dm-bg border border-dm-border hover:border-dm-borderHover focus:border-dm-yellow focus:outline-none text-white text-sm font-semibold rounded-xl px-3.5 py-2.5 pr-9 transition cursor-pointer disabled:opacity-40">
+            <option value="">3. Alege motorizarea...</option>
           </select>
         </div>
-
-        <!-- 4. Cod motor -->
         <div>
           <label for="selectCode" class="sr-only">Cod motor</label>
           <select id="selectCode"
-                  class="dm-select w-full bg-dm-bg border border-dm-border hover:border-dm-borderHover focus:border-dm-yellow focus:outline-none text-white text-sm font-semibold rounded-xl px-3.5 py-3 pr-9 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
-            <option value="">Cod motor...</option>
+                  class="dm-select w-full bg-dm-bg border border-dm-border hover:border-dm-borderHover focus:border-dm-yellow focus:outline-none text-white text-sm font-semibold rounded-xl px-3.5 py-2.5 pr-9 transition cursor-pointer disabled:opacity-40">
+            <option value="">4. Cod motor...</option>
           </select>
         </div>
       </div>
 
-      <!-- Quick chips discrete pentru testare rapidă -->
-      <div class="mt-3.5 flex flex-wrap items-center gap-1.5">
-        <span class="text-[11px] font-semibold text-dm-muted mr-1">Acces rapid:</span>
-        <button type="button" onclick="loadVehicleBySlug('vw-passat-b6-bwa', 'BWA')" class="text-[11px] font-semibold bg-dm-bg hover:bg-dm-yellow hover:text-dm-bg text-gray-300 border border-dm-border px-2.5 py-1 rounded-full transition">
-          Passat B6 2.0 TFSI (BWA)
+      <!-- Quick-Test Preset Chips -->
+      <div class="mt-3 flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] font-semibold text-dm-muted mr-1">Test rapid:</span>
+        <button type="button" onclick="loadVehicleBySlug('vw-passat-b6-bwa', 'BWA')" class="text-[11px] font-semibold bg-dm-row hover:bg-dm-yellow hover:text-dm-darkText text-gray-200 border border-dm-border px-2.5 py-1 rounded-full transition">
+          VW Passat 2.0 TFSI (BWA)
         </button>
-        <button type="button" onclick="loadVehicleBySlug('vw-passat-b8-crlb', 'CRLB')" class="text-[11px] font-semibold bg-dm-bg hover:bg-dm-yellow hover:text-dm-bg text-gray-300 border border-dm-border px-2.5 py-1 rounded-full transition">
-          Passat B8 2.0 TDI (CRLB)
+        <button type="button" onclick="loadVehicleBySlug('vw-golf-7-crlb', 'CRLB')" class="text-[11px] font-semibold bg-dm-row hover:bg-dm-yellow hover:text-dm-darkText text-gray-200 border border-dm-border px-2.5 py-1 rounded-full transition">
+          VW Golf 7 2.0 TDI (CRLB)
         </button>
-        <button type="button" onclick="loadVehicleBySlug('bmw-f30-n47', 'N47D20C')" class="text-[11px] font-semibold bg-dm-bg hover:bg-dm-yellow hover:text-dm-bg text-gray-300 border border-dm-border px-2.5 py-1 rounded-full transition">
-          BMW 320d F30 (N47)
+        <button type="button" onclick="loadVehicleBySlug('bmw-f30-n47', 'N47D20C')" class="text-[11px] font-semibold bg-dm-row hover:bg-dm-yellow hover:text-dm-darkText text-gray-200 border border-dm-border px-2.5 py-1 rounded-full transition">
+          BMW 320d (N47)
         </button>
-        <button type="button" onclick="loadVehicleBySlug('dacia-duster2-k9k', 'K9K 872')" class="text-[11px] font-semibold bg-dm-bg hover:bg-dm-yellow hover:text-dm-bg text-gray-300 border border-dm-border px-2.5 py-1 rounded-full transition">
-          Duster 1.5 dCi (K9K)
+        <button type="button" onclick="loadVehicleBySlug('dacia-logan2-k9k', 'K9K')" class="text-[11px] font-semibold bg-dm-row hover:bg-dm-yellow hover:text-dm-darkText text-gray-200 border border-dm-border px-2.5 py-1 rounded-full transition">
+          Dacia 1.5 dCi (K9K)
         </button>
-        <button type="button" onclick="loadVehicleBySlug('mb-w205-om651', 'OM 651.921')" class="text-[11px] font-semibold bg-dm-bg hover:bg-dm-yellow hover:text-dm-bg text-gray-300 border border-dm-border px-2.5 py-1 rounded-full transition">
+        <button type="button" onclick="loadVehicleBySlug('mb-w205-om651', 'OM651.921')" class="text-[11px] font-semibold bg-dm-row hover:bg-dm-yellow hover:text-dm-darkText text-gray-200 border border-dm-border px-2.5 py-1 rounded-full transition">
           Mercedes C220d (OM651)
         </button>
       </div>
 
-      <!-- Disclaimer line -->
-      <p class="mt-3.5 pt-3 border-t border-dm-border/70 text-xs text-dm-muted leading-relaxed">
-        Informațiile au caracter orientativ și pot conține erori. Verifică compatibilitatea după seria VIN sau
+      <!-- Disclaimer -->
+      <p class="mt-3 pt-2.5 border-t border-dm-border/70 text-[11px] sm:text-xs text-dm-muted leading-relaxed">
+        Informațiile au caracter orientativ și pot conține erori. Verifică compatibilitatea după seria VIN pe
         <a href="https://wa.me/40758430905?text=Bun%C4%83%20ziua%20DM%20Auto!%20V%C4%83%20trimit%20seria%20VIN%20pentru%20verificare%20ulei%20Ravenol%20%C8%99i%20filtre%3A%20"
            target="_blank" rel="noopener noreferrer"
-           class="text-gray-300 underline decoration-dm-yellow/60 hover:text-dm-yellow transition">
-          trimite-ne VIN-ul pe WhatsApp
-        </a>.
-        Surse: Ravenol.de, catalogul MANN-FILTER &amp; MAHLE.
+           class="text-dm-yellow hover:underline font-semibold">WhatsApp</a>.
       </p>
     </div>
   </section>
 
   <!-- ================= MAIN CONTENT ================= -->
-  <main id="resultsArea" class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4 pb-14 flex-1 animate-fade">
+  <main id="resultsArea" class="max-w-6xl w-full mx-auto px-3 sm:px-6 pt-3 pb-28 sm:pb-16 flex-1 animate-fade">
 
-    <!-- VEHICLE HEADER -->
-    <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 mb-5">
-      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 id="vehTitle" class="text-2xl sm:text-3xl font-black text-white tracking-tight"></h1>
-        <p id="vehSubtitle" class="text-xs sm:text-sm text-dm-muted font-medium"></p>
+    <!-- VEHICLE HEADER & 1-CLICK PACKAGE BAR -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5 mb-5">
+      <div>
+        <h1 id="vehTitle" class="text-xl sm:text-3xl font-black text-white tracking-tight leading-tight"></h1>
+        <p id="vehSubtitle" class="text-xs sm:text-sm text-dm-muted font-medium mt-1"></p>
       </div>
 
-      <button type="button" onclick="copyShareLink()"
-              class="self-start sm:self-center inline-flex items-center gap-1.5 text-xs font-semibold text-gray-300 hover:text-dm-yellow bg-dm-card hover:bg-dm-cardInner border border-dm-border hover:border-dm-borderHover px-3.5 py-2 rounded-full transition shrink-0">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
-        </svg>
-        <span>Copiază link</span>
-      </button>
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <button type="button" onclick="addRecommendedPackageToCart()"
+                class="inline-flex items-center justify-center gap-2 bg-dm-yellow hover:bg-dm-yellowHover text-dm-darkText font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-full transition shadow-lg active:scale-95">
+          <span>⚡ Adaugă tot pachetul în coș</span>
+        </button>
+        <button type="button" onclick="copyShareLink()"
+                class="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-gray-200 hover:text-dm-yellow bg-dm-card hover:bg-dm-row border border-dm-border hover:border-dm-borderHover px-3.5 py-2.5 rounded-full transition">
+          <span>🔗 Copiază link</span>
+        </button>
+      </div>
     </div>
 
-    <!-- MAIN 2-COLUMN GRID (60% Left / 40% Right on desktop) -->
+    <!-- MAIN 2-COLUMN GRID (60% Left / 40% Right) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
       <!-- ============ LEFT COLUMN (7/12 ~ 60%) ============ -->
       <div class="lg:col-span-7 space-y-5">
 
         <!-- 1. CARD MOTOR -->
-        <section class="motor-card-glow bg-dm-card border border-dm-border rounded-2xl p-5 sm:p-6 shadow-lg">
+        <section class="motor-card-glow bg-dm-card border border-dm-border rounded-2xl p-4 sm:p-6 shadow-lg">
           <div class="flex items-baseline justify-between gap-3 mb-1">
             <h2 class="text-base sm:text-lg font-extrabold text-white">Motor</h2>
-            <span id="motorCodes" class="text-xs text-dm-muted font-medium"></span>
+            <span id="motorCodes" class="text-xs text-dm-muted font-semibold bg-dm-row border border-dm-border px-2.5 py-0.5 rounded-full"></span>
           </div>
 
           <div class="flex items-baseline gap-1.5 mb-5">
@@ -271,43 +269,45 @@
             <span class="text-sm font-semibold text-gray-300">litri</span>
           </div>
 
-          <!-- Secțiune NORMAL -->
+          <!-- Section NORMAL -->
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-[0.12em] text-dm-muted">NORMAL</div>
+            <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-dm-yellow">NORMAL</div>
             <div id="motorNormalInterval" class="text-xs text-dm-muted mt-0.5 mb-3"></div>
-            <div id="motorNormalList" class="divide-y divide-dm-border/60"></div>
+            <div id="motorNormalList" class="space-y-2"></div>
           </div>
 
-          <!-- Secțiune INTERVAL EXTINS (MAXIM) -->
+          <!-- Section INTERVAL EXTINS (MAXIM) -->
           <div id="motorExtinsWrap" class="mt-6 pt-5 border-t border-dm-border">
-            <div class="text-[11px] font-bold uppercase tracking-[0.12em] text-dm-muted">INTERVAL EXTINS (MAXIM)</div>
+            <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-dm-muted">INTERVAL EXTINS (MAXIM)</div>
             <div id="motorExtinsInterval" class="text-xs text-dm-muted mt-0.5 mb-3"></div>
-            <div id="motorExtinsList" class="divide-y divide-dm-border/60"></div>
+            <div id="motorExtinsList" class="space-y-2"></div>
           </div>
         </section>
 
         <!-- 2. CARD FILTRE (MANN-FILTER / MAHLE) -->
-        <section class="bg-dm-card border border-dm-border rounded-2xl p-5 sm:p-6 shadow-lg">
+        <section class="bg-dm-card border border-dm-border rounded-2xl p-4 sm:p-6 shadow-lg">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-            <h2 id="filtersCardTitle" class="text-base sm:text-lg font-extrabold text-white">
-              Filtre MANN-FILTER
-            </h2>
+            <div>
+              <h2 id="filtersCardTitle" class="text-base sm:text-lg font-extrabold text-white">
+                Filtre MANN-FILTER
+              </h2>
+              <p class="text-[11px] text-dm-muted mt-0.5">Selectează marca dorită și adaugă direct în coș</p>
+            </div>
 
-            <!-- Segmented Pill Toggle -->
+            <!-- Toggle MANN-FILTER vs MAHLE -->
             <div class="inline-flex bg-dm-bg border border-dm-border p-1 rounded-full self-start sm:self-auto" role="group" aria-label="Brand filtre">
               <button id="toggleMann" type="button" onclick="setFilterBrand('MANN')"
-                      class="px-3.5 py-1 rounded-full text-xs font-extrabold transition bg-dm-yellow text-dm-bg">
+                      class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition bg-dm-yellow text-dm-darkText">
                 MANN-FILTER
               </button>
               <button id="toggleMahle" type="button" onclick="setFilterBrand('MAHLE')"
-                      class="px-3.5 py-1 rounded-full text-xs font-extrabold transition text-dm-muted hover:text-white">
+                      class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition text-dm-muted hover:text-white">
                 MAHLE
               </button>
             </div>
           </div>
 
-          <!-- Grupuri Filtre -->
-          <div id="filtersContainer" class="space-y-6"></div>
+          <div id="filtersContainer" class="space-y-5"></div>
         </section>
 
       </div>
@@ -316,60 +316,58 @@
       <div class="lg:col-span-5 space-y-5">
 
         <!-- 1. CARD CUTIE MANUALĂ -->
-        <section id="cardManual" class="hidden bg-dm-card border border-dm-border rounded-2xl p-5 shadow-lg">
+        <section id="cardManual" class="hidden bg-dm-card border border-dm-border rounded-2xl p-4 sm:p-5 shadow-lg">
           <div class="flex items-baseline justify-between gap-2 mb-1">
             <h2 class="text-base font-extrabold text-white">Cutie manuală</h2>
-            <span id="manualCode" class="text-xs text-dm-muted font-medium"></span>
+            <span id="manualCode" class="text-[11px] text-dm-muted font-medium"></span>
           </div>
           <div class="flex items-baseline gap-1.5 mb-1">
             <span id="manualQty" class="text-2xl sm:text-3xl font-black text-white tracking-tight"></span>
             <span class="text-sm font-semibold text-gray-300">litri</span>
           </div>
           <div id="manualInterval" class="text-xs text-dm-muted mb-3"></div>
-          <div id="manualList" class="divide-y divide-dm-border/60"></div>
+          <div id="manualList" class="space-y-2"></div>
         </section>
 
         <!-- 2. CARD CUTIE AUTOMATĂ -->
-        <section id="cardAuto" class="hidden bg-dm-card border border-dm-border rounded-2xl p-5 shadow-lg">
+        <section id="cardAuto" class="hidden bg-dm-card border border-dm-border rounded-2xl p-4 sm:p-5 shadow-lg">
           <div class="flex items-baseline justify-between gap-2 mb-1">
             <h2 class="text-base font-extrabold text-white">Cutie automată</h2>
-            <span id="autoCode" class="text-xs text-dm-muted font-medium"></span>
+            <span id="autoCode" class="text-[11px] text-dm-muted font-medium"></span>
           </div>
           <div class="flex items-baseline gap-1.5 mb-1">
             <span id="autoQty" class="text-2xl sm:text-3xl font-black text-white tracking-tight"></span>
             <span class="text-sm font-semibold text-gray-300">litri</span>
           </div>
           <div id="autoInterval" class="text-xs text-dm-muted mb-3"></div>
-          <div id="autoList" class="divide-y divide-dm-border/60"></div>
-          <p class="mt-3 pt-3 border-t border-dm-border/60 text-[11px] text-dm-yellow/90 font-medium">
-            Schimb dinamic profesional disponibil în service-ul DM Auto Sebeș.
-          </p>
+          <div id="autoList" class="space-y-2"></div>
+          <div class="mt-3 pt-3 border-t border-dm-border/70">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-dm-yellow/10 text-dm-yellow border border-dm-yellow/25 px-2.5 py-1 rounded-lg">
+              🔧 Schimb dinamic disponibil în service DM Auto Sebeș
+            </span>
+          </div>
         </section>
 
         <!-- 3. CARD FRÂNĂ ȘI AMBREIAJ -->
-        <section id="cardBrake" class="bg-dm-card border border-dm-border rounded-2xl p-5 shadow-lg">
-          <div class="flex items-baseline justify-between gap-2 mb-1">
-            <h2 class="text-base font-extrabold text-white">Frână și ambreiaj</h2>
-          </div>
+        <section id="cardBrake" class="bg-dm-card border border-dm-border rounded-2xl p-4 sm:p-5 shadow-lg">
+          <h2 class="text-base font-extrabold text-white mb-1">Frână și ambreiaj</h2>
           <div class="flex items-baseline gap-1.5 mb-1">
             <span id="brakeQty" class="text-2xl sm:text-3xl font-black text-white tracking-tight"></span>
             <span class="text-sm font-semibold text-gray-300">litri</span>
           </div>
           <div id="brakeInterval" class="text-xs text-dm-muted mb-3"></div>
-          <div id="brakeList" class="divide-y divide-dm-border/60"></div>
+          <div id="brakeList" class="space-y-2"></div>
         </section>
 
         <!-- 4. CARD ANTIGEL (RĂCIRE) -->
-        <section id="cardCoolant" class="bg-dm-card border border-dm-border rounded-2xl p-5 shadow-lg">
-          <div class="flex items-baseline justify-between gap-2 mb-1">
-            <h2 class="text-base font-extrabold text-white">Antigel (răcire)</h2>
-          </div>
+        <section id="cardCoolant" class="bg-dm-card border border-dm-border rounded-2xl p-4 sm:p-5 shadow-lg">
+          <h2 class="text-base font-extrabold text-white mb-1">Antigel (răcire)</h2>
           <div class="flex items-baseline gap-1.5 mb-1">
             <span id="coolantQty" class="text-2xl sm:text-3xl font-black text-white tracking-tight"></span>
             <span class="text-sm font-semibold text-gray-300">litri</span>
           </div>
           <div id="coolantInterval" class="text-xs text-dm-muted mb-3"></div>
-          <div id="coolantList" class="divide-y divide-dm-border/60"></div>
+          <div id="coolantList" class="space-y-2"></div>
         </section>
 
         <!-- 5. CARD DM AUTO GARAGE · SEBEȘ -->
@@ -378,18 +376,14 @@
             DM Auto Garage &middot; Sebeș
           </div>
           <h3 class="text-base font-extrabold text-white leading-snug">
-            Vrei pachetul complet sau programare în service?
+            Vrei montaj în service sau schimb dinamic cutie?
           </h3>
           <p class="text-xs text-dm-muted mt-1.5 leading-relaxed">
-            Str. Călărași Nr. 69A, Sebeș, Jud. Alba &middot; Verificăm gratuit compatibilitatea pe seria VIN și îți pregătim uleiul RAVENOL + filtrele sau programarea în service.
+            Str. Călărași Nr. 69A, Sebeș, Jud. Alba &middot; Tel: <strong class="text-gray-200">0758 430 905</strong>. Verificăm gratuit seria VIN și îți facem ofertă completă cu manoperă.
           </p>
           <button type="button" onclick="openServiceWhatsApp()"
-                  class="mt-4 w-full bg-dm-yellow hover:bg-dm-yellowHover text-dm-bg font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-full transition flex items-center justify-center gap-2 shadow-sm">
-            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
-              <path d="M12 2C6.486 2 2 6.486 2 12c0 1.766.463 3.493 1.341 5.008L2 22l5.134-1.346A9.946 9.946 0 0012 22c5.514 0 10-4.486 10-10S17.514 2 12 2zm0 18c-1.564 0-3.091-.426-4.427-1.233l-.317-.191-3.046.798.813-2.97-.21-.332A7.953 7.953 0 014 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"/>
-            </svg>
-            <span>Trimite VIN pe WhatsApp (0758 430 905)</span>
+                  class="mt-4 w-full bg-dm-wa hover:brightness-105 text-dm-darkText font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-full transition flex items-center justify-center gap-2 shadow-sm">
+            <span>📲 Programare Service pe WhatsApp</span>
           </button>
         </section>
 
@@ -399,15 +393,15 @@
 
   <!-- ================= FOOTER ================= -->
   <footer class="border-t border-dm-border bg-dm-bg mt-auto">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div class="flex items-center gap-3.5">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-lg overflow-hidden ring-1 ring-dm-yellow/40 shrink-0 bg-dm-yellow">
             <img
               src="logo_dmauto.jpg"
               alt="DM Auto"
               class="w-full h-full object-cover"
-              onerror="replaceWithDmLogoSvg(this)"
+              onerror="applyDmLogoFallback(this)"
             />
           </div>
           <div class="text-xs text-dm-muted leading-relaxed">
@@ -415,217 +409,256 @@
             <div>Str. Călărași Nr. 69A (Service) &amp; Str. Aviator Olteanu Nr. 16 (Magazin)</div>
           </div>
         </div>
-
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-dm-muted">
           <a href="tel:0758430905" class="hover:text-dm-yellow transition font-semibold text-gray-300">0758 430 905</a>
           <a href="mailto:office@dmauto.ro" class="hover:text-dm-yellow transition">office@dmauto.ro</a>
           <a href="https://www.dmauto.ro" target="_blank" rel="noopener noreferrer" class="text-dm-yellow hover:underline font-semibold">www.dmauto.ro</a>
         </div>
       </div>
-
-      <p class="mt-5 pt-4 border-t border-dm-border/60 text-[11px] text-dm-muted">
-        Recomandările de ulei provin din Ravenol Oil Guide, iar filtrele din cataloagele MANN-FILTER și MAHLE.
-      </p>
     </div>
   </footer>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-dm-card border border-dm-yellow text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl">
+  <!-- ================= MOBILE STICKY CART BAR ================= -->
+  <div id="mobileCartBar" class="hidden fixed bottom-0 left-0 right-0 z-30 md:hidden bg-dm-card/95 backdrop-blur-md border-t border-dm-yellow/40 px-4 py-3 shadow-2xl">
+    <div class="flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div id="mobileCartSummary" class="text-xs font-extrabold text-white truncate">🛒 0 produse în coș</div>
+        <div id="mobileCartSub" class="text-[11px] text-dm-yellow font-bold">Total: 0 lei</div>
+      </div>
+      <button type="button" onclick="openCartDrawer()"
+              class="bg-dm-yellow hover:bg-dm-yellowHover text-dm-darkText font-extrabold text-xs px-4 py-2.5 rounded-full transition shrink-0 shadow">
+        Vezi coșul →
+      </button>
+    </div>
   </div>
 
-  <!-- ================= AGENT AI DE WHATSAPP DM AUTO ================= -->
-  <!-- Buton plutitor WhatsApp AI -->
-  <button id="waAiFab" type="button" onclick="toggleWaAiChat(true)"
-          aria-label="Deschide Asistent AI WhatsApp DM Auto"
-          class="wa-fab-pulse fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2.5 bg-[#25D366] hover:bg-[#1ebe5d] text-[#0b141a] font-extrabold pl-3.5 pr-4 py-3 rounded-full shadow-2xl transition-transform active:scale-95">
-    <span class="relative flex items-center justify-center">
-      <svg class="w-6 h-6 text-[#0b141a]" fill="currentColor" viewBox="0 0 24 24">
+  <!-- ================= INTEGRATED PACKAGE CART DRAWER ================= -->
+  <div id="cartBackdrop" onclick="closeCartDrawer()" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs transition-opacity"></div>
+
+  <aside id="cartDrawer" aria-label="Coș de pachet DM Auto"
+         class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-dm-card border-l border-dm-border shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-dm-border flex items-start justify-between gap-3 bg-dm-bg/70">
+      <div class="min-w-0">
+        <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+          <span>🛒 Coșul tău DM Auto</span>
+        </h2>
+        <p id="cartActiveVehicle" class="text-[11px] text-dm-muted truncate mt-0.5"></p>
+      </div>
+      <button type="button" onclick="closeCartDrawer()"
+              class="w-8 h-8 rounded-full bg-dm-row hover:bg-dm-border text-gray-300 hover:text-white flex items-center justify-center font-bold transition shrink-0"
+              aria-label="Închide coșul">
+        ✕
+      </button>
+    </div>
+
+    <!-- Free Shipping Progress Bar -->
+    <div class="px-5 py-3 bg-dm-row/60 border-b border-dm-border">
+      <div id="shippingMsg" class="text-xs font-semibold text-gray-200 mb-1.5"></div>
+      <div class="w-full h-2 bg-dm-bg rounded-full overflow-hidden border border-dm-border">
+        <div id="shippingProgress" class="h-full bg-dm-yellow transition-all duration-300 rounded-full" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Scrollable Drawer Body -->
+    <div class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+
+      <!-- Empty State -->
+      <div id="cartEmptyState" class="hidden py-12 text-center">
+        <div class="text-4xl mb-3">🛒</div>
+        <div class="text-sm font-bold text-white">Coșul tău este gol</div>
+        <p class="text-xs text-dm-muted mt-1 max-w-xs mx-auto">
+          Apasă pe „+ Adaugă în coș” lângă orice ulei RAVENOL sau filtru, ori folosește butonul „⚡ Adaugă tot pachetul în coș”.
+        </p>
+        <button type="button" onclick="closeCartDrawer()"
+                class="mt-5 bg-dm-yellow hover:bg-dm-yellowHover text-dm-darkText font-extrabold text-xs px-5 py-2.5 rounded-full transition">
+          Înapoi la configurator
+        </button>
+      </div>
+
+      <!-- Cart Items List -->
+      <div id="cartItemsList" class="space-y-2.5"></div>
+
+      <!-- Order Details Form -->
+      <div id="cartOrderForm" class="hidden pt-4 border-t border-dm-border space-y-3.5">
+        <div class="text-xs font-extrabold uppercase tracking-[0.12em] text-dm-yellow">
+          Date livrare &amp; verificare VIN
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="orderName" class="block text-[11px] font-semibold text-dm-muted mb-1">Nume și prenume</label>
+            <input id="orderName" type="text" placeholder="Ex: Popescu Andrei"
+                   class="w-full bg-dm-bg border border-dm-border focus:border-dm-yellow focus:outline-none text-white text-xs rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label for="orderPhone" class="block text-[11px] font-semibold text-dm-muted mb-1">Telefon</label>
+            <input id="orderPhone" type="tel" placeholder="07xx xxx xxx"
+                   class="w-full bg-dm-bg border border-dm-border focus:border-dm-yellow focus:outline-none text-white text-xs rounded-xl px-3 py-2.5" />
+          </div>
+        </div>
+
+        <div>
+          <label for="orderAddress" class="block text-[11px] font-semibold text-dm-muted mb-1">Localitate &amp; Adresă livrare</label>
+          <input id="orderAddress" type="text" placeholder="Ex: Alba Iulia, Str. ..."
+                 class="w-full bg-dm-bg border border-dm-border focus:border-dm-yellow focus:outline-none text-white text-xs rounded-xl px-3 py-2.5" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="orderVin" class="text-[11px] font-semibold text-dm-muted">Serie de șasiu / VIN (opțional)</label>
+            <span id="vinCounter" class="text-[11px] font-bold text-dm-muted">0/17</span>
+          </div>
+          <input id="orderVin" type="text" maxlength="17" placeholder="Ex: WVWZZZ3CZ7P012345"
+                 class="w-full bg-dm-bg border border-dm-border focus:border-dm-yellow focus:outline-none text-white text-xs font-mono uppercase tracking-wider rounded-xl px-3 py-2.5" />
+          <p class="text-[10px] text-dm-muted mt-1">Recomandat pentru verificarea 100% a filtrelor</p>
+        </div>
+
+        <!-- Delivery / Pickup Radio -->
+        <div class="space-y-2 pt-1">
+          <label class="flex items-center gap-2.5 bg-dm-row border border-dm-border rounded-xl p-2.5 cursor-pointer hover:border-dm-borderHover transition">
+            <input type="radio" name="deliveryMethod" value="Livrare curier (Fan Courier - Ramburs)" checked class="accent-dm-yellow w-4 h-4" />
+            <span class="text-xs font-semibold text-gray-200">📦 Livrare curier (Fan Courier - Ramburs)</span>
+          </label>
+          <label class="flex items-center gap-2.5 bg-dm-row border border-dm-border rounded-xl p-2.5 cursor-pointer hover:border-dm-borderHover transition">
+            <input type="radio" name="deliveryMethod" value="Ridicare din Sebeș (DM Auto)" class="accent-dm-yellow w-4 h-4" />
+            <span class="text-xs font-semibold text-gray-200">🏪 Ridicare din Sebeș (DM Auto)</span>
+          </label>
+          <label class="flex items-center gap-2.5 bg-dm-yellow/10 border border-dm-yellow/30 rounded-xl p-2.5 cursor-pointer">
+            <input id="orderServiceCheck" type="checkbox" class="accent-dm-yellow w-4 h-4 rounded" />
+            <span class="text-xs font-bold text-dm-yellow">🔧 Vreau și ofertă cu manoperă în service DM Auto Sebeș</span>
+          </label>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Drawer Footer -->
+    <div id="cartFooter" class="hidden px-5 py-4 border-t border-dm-border bg-dm-bg/90 space-y-2.5">
+      <div class="flex items-baseline justify-between">
+        <span class="text-xs font-semibold text-dm-muted">Total estimat (TVA inclus)</span>
+        <span id="cartTotalDisplay" class="text-2xl font-black text-dm-yellow tracking-tight">0 lei</span>
+      </div>
+
+      <button type="button" onclick="checkoutWhatsApp()"
+              class="w-full bg-dm-wa hover:brightness-105 text-dm-darkText font-extrabold text-sm py-3 px-4 rounded-xl transition shadow-lg active:scale-[0.99]">
+        📲 Trimite comanda pe WhatsApp
+      </button>
+
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" onclick="checkoutEmail()"
+                class="flex-1 bg-transparent hover:bg-dm-row text-gray-200 border border-dm-border hover:border-dm-borderHover font-bold text-xs py-2.5 px-3 rounded-xl transition">
+          ✉️ Trimite pe Email (office@dmauto.ro)
+        </button>
+        <button type="button" onclick="clearCart()"
+                class="text-xs font-semibold text-dm-muted hover:text-red-400 px-3 py-2.5 rounded-xl transition">
+          Golește coșul
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= WHATSAPP AI ASSISTANT WIDGET ================= -->
+  <div id="waWidgetContainer" class="fixed right-4 bottom-5 z-40 transition-all duration-200">
+    <!-- Floating Green Button -->
+    <button id="waToggleBtn" type="button" onclick="toggleWaChat()"
+            class="wa-pulse relative w-14 h-14 rounded-full bg-dm-wa hover:brightness-105 text-white flex items-center justify-center shadow-2xl transition active:scale-95"
+            aria-label="Deschide Asistent AI WhatsApp DM Auto">
+      <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24">
         <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
         <path d="M12 2C6.486 2 2 6.486 2 12c0 1.766.463 3.493 1.341 5.008L2 22l5.134-1.346A9.946 9.946 0 0012 22c5.514 0 10-4.486 10-10S17.514 2 12 2zm0 18c-1.564 0-3.091-.426-4.427-1.233l-.317-.191-3.046.798.813-2.97-.21-.332A7.953 7.953 0 014 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"/>
       </svg>
-      <span class="absolute -top-2 -right-2 bg-dm-yellow text-dm-bg text-[9px] font-black px-1.5 py-0.5 rounded-full border border-[#0b141a] leading-none">
+      <span class="absolute -top-1 -right-1 bg-dm-yellow text-dm-darkText text-[10px] font-black px-1.5 py-0.5 rounded-full border-2 border-dm-bg shadow">
         AI
       </span>
-    </span>
-    <span class="text-xs sm:text-sm tracking-tight whitespace-nowrap">Asistent AI WhatsApp</span>
-  </button>
+    </button>
 
-  <!-- Fereastra de Chat WhatsApp Dark Mode -->
-  <div id="waAiWindow"
-       class="hidden fixed inset-x-2 bottom-2 sm:inset-x-auto sm:right-6 sm:bottom-6 z-50 w-auto sm:w-[400px] h-[84vh] sm:h-[580px] max-h-[680px] flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-[#2a3942] bg-[#0b141a] animate-fade">
-
-    <!-- Header WhatsApp Dark -->
-    <div class="bg-[#075E54] px-3.5 py-3 flex items-center justify-between gap-2 shrink-0 border-b border-black/20">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="relative w-10 h-10 rounded-full overflow-hidden ring-2 ring-dm-yellow/80 shrink-0 bg-dm-yellow">
-          <img src="logo_dmauto.jpg" alt="DM Auto AI" class="w-full h-full object-cover" onerror="replaceWithDmLogoSvg(this)" />
-          <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#25D366] border-2 border-[#075E54] rounded-full"></span>
+    <!-- WhatsApp Dark Mode Chat Popup -->
+    <div id="waChatWindow" class="hidden fixed right-3 left-3 sm:left-auto sm:right-4 bottom-20 sm:bottom-22 w-auto sm:w-[370px] max-h-[75vh] bg-dm-waDark border border-[#222e35] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade">
+      <!-- Chat Header -->
+      <div class="bg-dm-waPanel px-4 py-3 flex items-center justify-between border-b border-[#222e35]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-dm-yellow flex items-center justify-center text-dm-darkText font-black text-xs shrink-0">
+            DM
+          </div>
+          <div>
+            <div class="text-sm font-extrabold text-white leading-tight">DM Auto AI Assistant</div>
+            <div class="text-[11px] text-dm-wa font-semibold flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-dm-wa inline-block"></span>
+              Online &middot; Răspuns instant
+            </div>
+          </div>
         </div>
-        <div class="min-w-0">
-          <div class="text-sm font-extrabold text-white truncate">DM Auto &middot; Asistent AI WhatsApp</div>
-          <div id="waAiStatus" class="text-[11px] text-emerald-200 font-medium truncate">Online &middot; Răspunde instant</div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1 shrink-0">
-        <button type="button" onclick="resetWaAiChat()" title="Resetează conversația"
-                class="p-2 rounded-full text-emerald-100 hover:bg-black/20 hover:text-white transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-          </svg>
-        </button>
-        <button type="button" onclick="toggleWaAiChat(false)" title="Închide"
-                class="p-2 rounded-full text-emerald-100 hover:bg-black/20 hover:text-white transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+        <button type="button" onclick="toggleWaChat()" class="text-gray-400 hover:text-white p-1.5 rounded-lg font-bold text-sm">
+          ✕
         </button>
       </div>
-    </div>
 
-    <!-- Zona de Mesaje -->
-    <div id="waAiMessages" class="wa-chat-bg wa-scroll flex-1 overflow-y-auto px-3.5 py-3 space-y-2.5 text-sm">
-    </div>
+      <!-- Messages Area -->
+      <div id="waMessages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-xs leading-relaxed" style="min-height: 240px; max-height: 340px;">
+      </div>
 
-    <!-- Quick Reply Chips -->
-    <div id="waAiChips" class="bg-[#111b21] border-t border-[#222e35] px-3 py-2 flex gap-1.5 overflow-x-auto wa-scroll shrink-0">
-      <button type="button" onclick="sendQuickChip('Cât ulei și ce filtre intră la mașina selectată?')"
-              class="shrink-0 text-[11px] font-semibold bg-[#202c33] hover:bg-[#2a3942] text-gray-200 border border-[#2f3e47] px-2.5 py-1.5 rounded-full transition">
-        🛢️ Cât ulei și ce filtre intră?
-      </button>
-      <button type="button" onclick="sendQuickChip('Vreau să verific după seria VIN')"
-              class="shrink-0 text-[11px] font-semibold bg-[#202c33] hover:bg-[#2a3942] text-gray-200 border border-[#2f3e47] px-2.5 py-1.5 rounded-full transition">
-        🔍 Verifică seria VIN (17 caractere)
-      </button>
-      <button type="button" onclick="sendQuickChip('Cum se face schimbul dinamic la cutia automată?')"
-              class="shrink-0 text-[11px] font-semibold bg-[#202c33] hover:bg-[#2a3942] text-gray-200 border border-[#2f3e47] px-2.5 py-1.5 rounded-full transition">
-        ⚙️ Schimb dinamic cutie automată
-      </button>
-      <button type="button" onclick="sendQuickChip('Vreau ofertă pentru pachet complet de revizie')"
-              class="shrink-0 text-[11px] font-semibold bg-[#202c33] hover:bg-[#2a3942] text-gray-200 border border-[#2f3e47] px-2.5 py-1.5 rounded-full transition">
-        📦 Vreau ofertă pachet complet
-      </button>
-      <button type="button" onclick="sendQuickChip('Cum fac o programare în service Sebeș?')"
-              class="shrink-0 text-[11px] font-semibold bg-[#202c33] hover:bg-[#2a3942] text-gray-200 border border-[#2f3e47] px-2.5 py-1.5 rounded-full transition">
-        🔧 Programare service Sebeș
-      </button>
-    </div>
+      <!-- Quick Reply Chips -->
+      <div class="px-3 py-2 bg-dm-waPanel/80 border-t border-[#222e35] flex gap-1.5 overflow-x-auto">
+        <button type="button" onclick="sendWaQuick('Cât ulei intră?')" class="shrink-0 text-[11px] font-semibold bg-[#202c33] hover:bg-[#2a3942] text-gray-200 px-2.5 py-1.5 rounded-full transition">
+          Cât ulei intră?
+        </button>
+        <button type="button" onclick="sendWaQuick('Verifică VIN')" class="shrink-0 text-[11px] font-semibold bg-[#202c33] hover:bg-[#2a3942] text-gray-200 px-2.5 py-1.5 rounded-full transition">
+          Verifică VIN
+        </button>
+        <button type="button" onclick="sendWaQuick('Schimb dinamic cutie')" class="shrink-0 text-[11px] font-semibold bg-[#202c33] hover:bg-[#2a3942] text-gray-200 px-2.5 py-1.5 rounded-full transition">
+          Schimb dinamic cutie
+        </button>
+        <button type="button" onclick="sendWaQuick('Ce am în coș?')" class="shrink-0 text-[11px] font-semibold bg-[#202c33] hover:bg-[#2a3942] text-gray-200 px-2.5 py-1.5 rounded-full transition">
+          Ce am în coș?
+        </button>
+        <button type="button" onclick="sendWaQuick('Programare Sebeș')" class="shrink-0 text-[11px] font-semibold bg-[#202c33] hover:bg-[#2a3942] text-gray-200 px-2.5 py-1.5 rounded-full transition">
+          Programare Sebeș
+        </button>
+      </div>
 
-    <!-- Bara Input Mesaj -->
-    <form id="waAiForm" onsubmit="handleWaAiSubmit(event)" class="bg-[#202c33] px-2.5 py-2 flex items-center gap-2 shrink-0">
-      <input id="waAiInput" type="text" autocomplete="off"
-             placeholder="Scrie modelul, cod motor sau seria VIN..."
-             class="flex-1 bg-[#2a3942] text-white placeholder-gray-400 text-xs sm:text-sm rounded-full px-4 py-2.5 focus:outline-none focus:ring-1 focus:ring-[#25D366]" />
-      <button type="submit" aria-label="Trimite mesaj"
-              class="w-10 h-10 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-[#0b141a] flex items-center justify-center shrink-0 transition active:scale-95">
-        <svg class="w-4 h-4 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-        </svg>
-      </button>
-    </form>
-
-    <!-- Bara Transfer pe WhatsApp Real -->
-    <div class="bg-[#111b21] border-t border-[#222e35] px-3 py-2 shrink-0">
-      <button type="button" onclick="transferToRealWhatsApp()"
-              class="w-full flex items-center justify-center gap-2 bg-[#005c4b] hover:bg-[#02735e] text-emerald-50 text-[11px] font-bold py-2 px-3 rounded-xl transition">
-        <svg class="w-3.5 h-3.5 text-[#25D366] shrink-0" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
-        </svg>
-        <span>Transferă pe WhatsApp real (0758 430 905)</span>
-      </button>
+      <!-- Input Bar -->
+      <form onsubmit="handleWaSubmit(event)" class="bg-dm-waPanel p-2.5 flex items-center gap-2 border-t border-[#222e35]">
+        <input id="waInput" type="text" placeholder="Scrie un model, cod motor sau VIN..."
+               class="flex-1 bg-[#2a3942] text-white placeholder-gray-400 text-xs rounded-full px-3.5 py-2.5 focus:outline-none focus:ring-1 focus:ring-dm-wa" />
+        <button type="submit"
+                class="w-9 h-9 rounded-full bg-dm-wa hover:brightness-105 text-dm-darkText flex items-center justify-center font-black shrink-0 transition">
+          ➤
+        </button>
+      </form>
     </div>
+  </div>
+
+  <!-- ================= TOAST NOTIFICATION ================= -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-dm-card border border-dm-yellow text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl">
   </div>
 
   <!-- ================= JAVASCRIPT ================= -->
   <script>
     // =========================================================================
-    // 1. FALLBACK SVG 1:1 PENTRU logo_dmauto.jpg
+    // 1. LOGO FALLBACK (1:1 INLINE SVG DATA-URI)
     // =========================================================================
-    function replaceWithDmLogoSvg(imgEl) {
-      try {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'w-full h-full';
-        wrapper.innerHTML = `
-          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block" role="img" aria-label="DM Auto Logo">
-            <rect x="0" y="0" width="100" height="58" fill="#FFE100" />
-            <rect x="0" y="58" width="100" height="42" fill="#000000" />
-            <text x="50" y="47" text-anchor="middle" fill="#000000" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="47" letter-spacing="-2">DM</text>
-            <text x="50" y="90" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="30" letter-spacing="-0.5">AUTO</text>
-          </svg>`;
-        if (imgEl && imgEl.parentNode) {
-          imgEl.parentNode.replaceChild(wrapper, imgEl);
-        }
-      } catch (err) {
-        console.error('Logo fallback error:', err);
-      }
+    const DM_LOGO_SVG_URI = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect x="0" y="0" width="100" height="58" fill="#FFE100"/>
+        <rect x="0" y="58" width="100" height="42" fill="#000000"/>
+        <text x="50" y="46" text-anchor="middle" fill="#000000" font-family="Arial Black, Inter, sans-serif" font-weight="900" font-size="46" letter-spacing="-2">DM</text>
+        <text x="50" y="89" text-anchor="middle" fill="#FFFFFF" font-family="Arial Black, Inter, sans-serif" font-weight="900" font-size="29" letter-spacing="-0.5">AUTO</text>
+      </svg>`
+    );
+
+    function applyDmLogoFallback(img) {
+      if (img.dataset.fallbackApplied) return;
+      img.dataset.fallbackApplied = '1';
+      img.src = DM_LOGO_SVG_URI;
     }
 
     // =========================================================================
-    // 2. ICONIȚE SVG PRODUSE (ULEI, ANTIGEL, FILTRE MANN / MAHLE)
-    // =========================================================================
-    function getProductThumbHtml(product, category, filterBrand) {
-      if (!product.inStock) {
-        return `
-          <div class="w-10 h-10 rounded-lg bg-[#1d2028] border border-[#2a2e39] flex items-center justify-center shrink-0 text-xs font-extrabold text-dm-muted">
-            ${category === 'filter' ? (filterBrand === 'MANN' ? 'M' : 'MH') : 'R'}
-          </div>`;
-      }
-
-      if (category === 'oil') {
-        return `
-          <div class="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-sm p-1">
-            <svg viewBox="0 0 40 40" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-              <rect x="15" y="3" width="10" height="4" rx="1.2" fill="#14161b"/>
-              <path d="M12 8h16l3 6v20a3 3 0 01-3 3H12a3 3 0 01-3-3V14l3-6z" fill="#D4AF37" stroke="#9A7B1C" stroke-width="1.2"/>
-              <rect x="12" y="16" width="16" height="12" rx="1.5" fill="#14161b"/>
-              <rect x="13.5" y="18" width="13" height="3.5" rx="0.8" fill="#FFE100"/>
-              <rect x="13.5" y="23" width="9" height="2" rx="0.5" fill="#ffffff" opacity="0.85"/>
-            </svg>
-          </div>`;
-      }
-
-      if (category === 'coolant') {
-        return `
-          <div class="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-sm p-1">
-            <svg viewBox="0 0 40 40" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-              <rect x="16" y="3" width="8" height="4" rx="1" fill="#db2777"/>
-              <path d="M13 8h14l2 5v21a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 0111 34V13l2-5z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
-              <path d="M11.6 22h16.8v11.5a2 2 0 01-2 2h-12.8a2 2 0 01-2-2V22z" fill="#ec4899" opacity="0.85"/>
-              <rect x="14" y="14" width="12" height="7" rx="1" fill="#1e293b"/>
-              <rect x="15.5" y="16" width="9" height="2.5" rx="0.5" fill="#FFE100"/>
-            </svg>
-          </div>`;
-      }
-
-      // Filter thumbnail (MANN = green/yellow, MAHLE = blue/orange)
-      if (filterBrand === 'MANN') {
-        return `
-          <div class="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-sm p-1">
-            <svg viewBox="0 0 40 40" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-              <rect x="5" y="6" width="30" height="28" rx="3" fill="#FFE100" stroke="#15803d" stroke-width="1.5"/>
-              <rect x="5" y="6" width="30" height="10" rx="2" fill="#15803d"/>
-              <rect x="9" y="20" width="22" height="3" rx="1" fill="#15803d" opacity="0.8"/>
-              <rect x="9" y="25" width="15" height="3" rx="1" fill="#15803d" opacity="0.5"/>
-            </svg>
-          </div>`;
-      }
-
-      return `
-        <div class="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-sm p-1">
-          <svg viewBox="0 0 40 40" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <rect x="5" y="6" width="30" height="28" rx="3" fill="#f8fafc" stroke="#1d4ed8" stroke-width="1.5"/>
-            <rect x="5" y="6" width="30" height="10" rx="2" fill="#1d4ed8"/>
-            <rect x="9" y="20" width="22" height="3" rx="1" fill="#ea580c"/>
-            <rect x="9" y="25" width="15" height="3" rx="1" fill="#1d4ed8" opacity="0.6"/>
-          </svg>
-        </div>`;
-    }
-
-    // =========================================================================
-    // 3. BAZA DE DATE VEHICULE (Gata de mutat în masini.json)
+    // 2. BAZA DE DATE — 13 MOTORIZĂRI POPULARE DIN ROMÂNIA
     // =========================================================================
     const VEHICLES_DB = [
-      // DEFAULT: VW Passat B6 2.0 TFSI (BWA) - Exact ca în bwa.jpg & bwa_continuare.jpg
+      // 1. VW Passat B6 2.0 TFSI (BWA) — DEFAULT
       {
         slug: 'vw-passat-b6-bwa',
         brand: 'Volkswagen',
@@ -639,19 +672,18 @@
           normal: {
             interval: 'La 15.000 km / 12 luni',
             products: [
-              { name: 'RAVENOL VMP SAE 5W-30', inStock: true },
-              { name: 'RAVENOL SMP SAE 5W-30', inStock: true },
-              { name: 'RAVENOL HLS SAE 5W-30', inStock: true },
-              { name: 'RAVENOL HCL SAE 5W-30', inStock: false }
+              { sku: 'RAV-VMP-5W30-5L', name: 'RAVENOL VMP SAE 5W-30 (5L)', price: 419, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-SMP-5W30-5L', name: 'RAVENOL SMP SAE 5W-30 (5L)', price: 389, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-HLS-5W30-5L', name: 'RAVENOL HLS SAE 5W-30 (5L)', price: 335, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-HCL-5W30-5L', name: 'RAVENOL HCL SAE 5W-30 (5L)', price: 0, inStock: false, cat: 'Ulei Motor' }
             ]
           },
           extins: {
             interval: 'La 30.000 km / 24 luni',
             products: [
-              { name: 'RAVENOL VSW SAE 0W-30', inStock: true },
-              { name: 'RAVENOL VMP SAE 5W-30', inStock: true },
-              { name: 'RAVENOL SMP SAE 5W-30', inStock: true },
-              { name: 'RAVENOL HSW SAE 0W-30', inStock: false }
+              { sku: 'RAV-VSW-0W30-5L', name: 'RAVENOL VSW SAE 0W-30 (5L)', price: 444, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-VMP-5W30-5L', name: 'RAVENOL VMP SAE 5W-30 (5L)', price: 419, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-HSW-0W30-5L', name: 'RAVENOL HSW SAE 0W-30 (5L)', price: 0, inStock: false, cat: 'Ulei Motor' }
             ]
           }
         },
@@ -660,7 +692,7 @@
           qty: '2,3',
           interval: 'La 48 luni / 60.000 km',
           products: [
-            { name: 'RAVENOL MTF-3 SAE 75W', inStock: true }
+            { sku: 'RAV-MTF3-75W-1L', name: 'RAVENOL MTF-3 SAE 75W (1L)', price: 95, inStock: true, cat: 'Ulei Cutie Manuală' }
           ]
         },
         auto: {
@@ -668,95 +700,67 @@
           qty: '7',
           interval: 'La 60.000 km',
           products: [
-            { name: 'RAVENOL ATF T-IV Fluid', inStock: false }
+            { sku: 'RAV-ATF-TIV-1L', name: 'RAVENOL ATF T-IV Fluid (1L)', price: 0, inStock: false, cat: 'Ulei Cutie Automată' }
           ]
         },
         brake: {
           qty: '1,15',
           interval: 'La 24 luni',
           products: [
-            { name: 'RAVENOL DOT 4 LV', inStock: false }
+            { sku: 'RAV-DOT4LV-1L', name: 'RAVENOL DOT 4 LV (1L)', price: 62, inStock: true, cat: 'Lichid Frână' }
           ]
         },
         coolant: {
           qty: '8',
           interval: 'La 48 luni / 60.000 km',
           products: [
-            { name: 'RAVENOL ETC Concentrate Protect C12evo', inStock: true },
-            { name: 'RAVENOL LTC Concentrate Protect C12++', inStock: false }
+            { sku: 'RAV-ETC-C12EVO-1.5L', name: 'RAVENOL ETC Concentrate Protect C12evo (1.5L)', price: 65, inStock: true, cat: 'Antigel' },
+            { sku: 'RAV-LTC-C12PP-1.5L', name: 'RAVENOL LTC Concentrate Protect C12++ (1.5L)', price: 0, inStock: false, cat: 'Antigel' }
           ]
         },
         filters: {
           MANN: [
-            {
-              group: 'FILTRU AER · VARIANTE: VERIFICĂ DUPĂ VIN',
-              items: [
-                { name: 'MANN-FILTER C 35 154', inStock: true },
-                { name: 'MANN-FILTER C 41 110', inStock: true }
-              ]
-            },
-            {
-              group: 'FILTRU HABITACLU · VARIANTE: VERIFICĂ DUPĂ VIN',
-              items: [
-                { name: 'MANN-FILTER CUK 2939', inStock: true },
-                { name: 'MANN-FILTER FP 2939', inStock: true }
-              ]
-            },
-            {
-              group: 'FILTRU ULEI',
-              items: [
-                { name: 'MANN-FILTER W 719/45', inStock: true }
-              ]
-            }
+            { group: 'FILTRU ULEI', items: [{ sku: 'MANN-W719/45', name: 'MANN-FILTER W 719/45', price: 49, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER · VARIANTE: VERIFICĂ DUPĂ VIN', items: [
+              { sku: 'MANN-C35154', name: 'MANN-FILTER C 35 154', price: 78, inStock: true, cat: 'Filtru Aer' },
+              { sku: 'MANN-C41110', name: 'MANN-FILTER C 41 110', price: 85, inStock: true, cat: 'Filtru Aer' }
+            ]},
+            { group: 'FILTRU HABITACLU · VARIANTE: VERIFICĂ DUPĂ VIN', items: [
+              { sku: 'MANN-CUK2939', name: 'MANN-FILTER CUK 2939', price: 89, inStock: true, cat: 'Filtru Habitaclu' },
+              { sku: 'MANN-FP2939', name: 'MANN-FILTER FP 2939', price: 125, inStock: true, cat: 'Filtru Habitaclu' }
+            ]}
           ],
           MAHLE: [
-            {
-              group: 'FILTRU AER · VARIANTE: VERIFICĂ DUPĂ VIN',
-              items: [
-                { name: 'MAHLE LX 1211', inStock: true },
-                { name: 'MAHLE LX 1566', inStock: true }
-              ]
-            },
-            {
-              group: 'FILTRU HABITACLU · VARIANTE: VERIFICĂ DUPĂ VIN',
-              items: [
-                { name: 'MAHLE LAK 181', inStock: true },
-                { name: 'MAHLE LAO 181', inStock: false }
-              ]
-            },
-            {
-              group: 'FILTRU ULEI',
-              items: [
-                { name: 'MAHLE OC 456', inStock: true }
-              ]
-            }
+            { group: 'FILTRU ULEI', items: [{ sku: 'MAHLE-OC456', name: 'MAHLE OC 456', price: 46, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER · VARIANTE: VERIFICĂ DUPĂ VIN', items: [{ sku: 'MAHLE-LX1211', name: 'MAHLE LX 1211', price: 72, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MAHLE-LAK181', name: 'MAHLE LAK 181', price: 84, inStock: true, cat: 'Filtru Habitaclu' }] }
           ]
         }
       },
 
-      // 1. VW Golf VII 2.0 TDI (CRLB)
+      // 2. VW Golf 7 2.0 TDI (CRLB)
       {
         slug: 'vw-golf-7-crlb',
         brand: 'Volkswagen',
-        model: 'Golf VII, 5G (2012-2020)',
-        engineLabel: 'Golf 2.0 TDI (110 kW) · CRLB, CKFC',
-        title: 'Volkswagen Golf VII 2.0 TDI (110 kW)',
+        model: 'Golf 7, 5G (2012-2020)',
+        engineLabel: 'Golf 2.0 TDI (110 kW / 150 CP) · CRLB, CRBC, DFGA',
+        title: 'Volkswagen Golf 7 2.0 TDI (110 kW)',
         years: '2012 - 2020',
-        codes: ['CRLB', 'CKFC'],
+        codes: ['CRLB', 'CRBC', 'DFGA'],
         motor: {
           qty: '4,7',
           normal: {
             interval: 'La 15.000 km / 12 luni',
             products: [
-              { name: 'RAVENOL VMP SAE 5W-30', inStock: true },
-              { name: 'RAVENOL SMP SAE 5W-30', inStock: true }
+              { sku: 'RAV-VMP-5W30-5L', name: 'RAVENOL VMP SAE 5W-30 (5L)', price: 419, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-SMP-5W30-5L', name: 'RAVENOL SMP SAE 5W-30 (5L)', price: 389, inStock: true, cat: 'Ulei Motor' }
             ]
           },
           extins: {
             interval: 'La 30.000 km / 24 luni',
             products: [
-              { name: 'RAVENOL VSW SAE 0W-30', inStock: true },
-              { name: 'RAVENOL VMP SAE 5W-30', inStock: true }
+              { sku: 'RAV-VSW-0W30-5L', name: 'RAVENOL VSW SAE 0W-30 (5L)', price: 444, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-VMP-5W30-5L', name: 'RAVENOL VMP SAE 5W-30 (5L)', price: 419, inStock: true, cat: 'Ulei Motor' }
             ]
           }
         },
@@ -764,217 +768,298 @@
           code: '02Q (MQ350) 6/1',
           qty: '2,3',
           interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL MTF-3 SAE 75W', inStock: true }
-          ]
+          products: [{ sku: 'RAV-MTF3-75W-1L', name: 'RAVENOL MTF-3 SAE 75W (1L)', price: 95, inStock: true, cat: 'Ulei Cutie Manuală' }]
         },
         auto: {
           code: 'DSG DQ250 (02E) 6/1',
           qty: '6,0',
           interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL DCT/DSG Getriebe Fluid', inStock: true }
-          ]
+          products: [{ sku: 'RAV-DCT-DSG-1L', name: 'RAVENOL DCT/DSG Getriebe Fluid (1L)', price: 89, inStock: true, cat: 'Ulei Cutie Automată' }]
         },
         brake: {
           qty: '1,0',
           interval: 'La 24 luni',
-          products: [
-            { name: 'RAVENOL DOT 4 LV', inStock: true }
-          ]
+          products: [{ sku: 'RAV-DOT4LV-1L', name: 'RAVENOL DOT 4 LV (1L)', price: 62, inStock: true, cat: 'Lichid Frână' }]
         },
         coolant: {
           qty: '8,4',
-          interval: 'La 60.000 km / 48 luni',
-          products: [
-            { name: 'RAVENOL ETC Concentrate Protect C12evo', inStock: true }
-          ]
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-ETC-C12EVO-1.5L', name: 'RAVENOL ETC Concentrate Protect C12evo (1.5L)', price: 65, inStock: true, cat: 'Antigel' }]
         },
         filters: {
           MANN: [
-            { group: 'FILTRU AER', items: [{ name: 'MANN-FILTER C 30 005', inStock: true }] },
-            { group: 'FILTRU HABITACLU', items: [{ name: 'MANN-FILTER CUK 26 009', inStock: true }, { name: 'MANN-FILTER FP 26 009', inStock: true }] },
-            { group: 'FILTRU ULEI', items: [{ name: 'MANN-FILTER HU 7020 z', inStock: true }] },
-            { group: 'FILTRU COMBUSTIBIL', items: [{ name: 'MANN-FILTER PU 8028', inStock: true }] }
+            { group: 'FILTRU ULEI', items: [{ sku: 'MANN-HU7020Z', name: 'MANN-FILTER HU 7020 z', price: 44, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MANN-C30005', name: 'MANN-FILTER C 30 005', price: 79, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MANN-CUK26009', name: 'MANN-FILTER CUK 26 009', price: 92, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MANN-PU8028', name: 'MANN-FILTER PU 8028', price: 118, inStock: true, cat: 'Filtru Combustibil' }] }
           ],
           MAHLE: [
-            { group: 'FILTRU AER', items: [{ name: 'MAHLE LX 3525', inStock: true }] },
-            { group: 'FILTRU HABITACLU', items: [{ name: 'MAHLE LAK 888', inStock: true }, { name: 'MAHLE LAO 888', inStock: false }] },
-            { group: 'FILTRU ULEI', items: [{ name: 'MAHLE OX 787D', inStock: true }] },
-            { group: 'FILTRU COMBUSTIBIL', items: [{ name: 'MAHLE KX 386', inStock: true }] }
+            { group: 'FILTRU ULEI', items: [{ sku: 'MAHLE-OX388D', name: 'MAHLE OX 388D', price: 41, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MAHLE-LX3525', name: 'MAHLE LX 3525', price: 74, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MAHLE-LAK888', name: 'MAHLE LAK 888', price: 86, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MAHLE-KX386D', name: 'MAHLE KX 386D', price: 112, inStock: true, cat: 'Filtru Combustibil' }] }
           ]
         }
       },
 
-      // 2. VW Passat B8 2.0 TDI (CRLB / DFGA)
+      // 3. VW Passat B8 2.0 TDI (CRLB / DFGA)
       {
         slug: 'vw-passat-b8-crlb',
         brand: 'Volkswagen',
         model: 'Passat B8, 3G (2014-2023)',
-        engineLabel: 'Passat 2.0 TDI (110 kW) · CRLB, DFGA',
+        engineLabel: 'Passat 2.0 TDI (110 kW / 150 CP) · CRLB, DFGA',
         title: 'Volkswagen Passat B8 2.0 TDI (110 kW)',
-        years: '2014 - 2020',
+        years: '2014 - 2023',
         codes: ['CRLB', 'DFGA'],
         motor: {
           qty: '4,7',
           normal: {
             interval: 'La 15.000 km / 12 luni',
             products: [
-              { name: 'RAVENOL VMP SAE 5W-30', inStock: true },
-              { name: 'RAVENOL SMP SAE 5W-30', inStock: true }
+              { sku: 'RAV-VMP-5W30-5L', name: 'RAVENOL VMP SAE 5W-30 (5L)', price: 419, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-SMP-5W30-5L', name: 'RAVENOL SMP SAE 5W-30 (5L)', price: 389, inStock: true, cat: 'Ulei Motor' }
             ]
           },
           extins: {
             interval: 'La 30.000 km / 24 luni',
-            products: [
-              { name: 'RAVENOL VSW SAE 0W-30', inStock: true },
-              { name: 'RAVENOL VMP SAE 5W-30', inStock: true }
-            ]
+            products: [{ sku: 'RAV-VSW-0W30-5L', name: 'RAVENOL VSW SAE 0W-30 (5L)', price: 444, inStock: true, cat: 'Ulei Motor' }]
           }
         },
         manual: {
           code: '02Q (MQ350) 6/1',
           qty: '2,3',
           interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL MTF-3 SAE 75W', inStock: true }
-          ]
+          products: [{ sku: 'RAV-MTF3-75W-1L', name: 'RAVENOL MTF-3 SAE 75W (1L)', price: 95, inStock: true, cat: 'Ulei Cutie Manuală' }]
         },
         auto: {
           code: 'DSG DQ250 / DQ381',
           qty: '6,0',
           interval: 'La 60.000 km',
           products: [
-            { name: 'RAVENOL DCT-LV Fluid', inStock: true },
-            { name: 'RAVENOL DCT/DSG Getriebe Fluid', inStock: true }
+            { sku: 'RAV-DCT-DSG-1L', name: 'RAVENOL DCT/DSG Getriebe Fluid (1L)', price: 89, inStock: true, cat: 'Ulei Cutie Automată' },
+            { sku: 'RAV-DCT-LV-1L', name: 'RAVENOL DCT-LV Fluid (1L)', price: 98, inStock: true, cat: 'Ulei Cutie Automată' }
           ]
         },
         brake: {
           qty: '1,1',
           interval: 'La 24 luni',
-          products: [
-            { name: 'RAVENOL DOT 4 LV', inStock: true }
-          ]
+          products: [{ sku: 'RAV-DOT4LV-1L', name: 'RAVENOL DOT 4 LV (1L)', price: 62, inStock: true, cat: 'Lichid Frână' }]
         },
         coolant: {
           qty: '8,4',
           interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL ETC Concentrate Protect C12evo', inStock: true }
-          ]
+          products: [{ sku: 'RAV-ETC-C12EVO-1.5L', name: 'RAVENOL ETC Concentrate Protect C12evo (1.5L)', price: 65, inStock: true, cat: 'Antigel' }]
         },
         filters: {
           MANN: [
-            { group: 'FILTRU AER', items: [{ name: 'MANN-FILTER C 30 005', inStock: true }] },
-            { group: 'FILTRU HABITACLU', items: [{ name: 'MANN-FILTER CUK 26 009', inStock: true }, { name: 'MANN-FILTER FP 26 009', inStock: true }] },
-            { group: 'FILTRU ULEI', items: [{ name: 'MANN-FILTER HU 7020 z', inStock: true }] },
-            { group: 'FILTRU COMBUSTIBIL', items: [{ name: 'MANN-FILTER PU 8028', inStock: true }] }
+            { group: 'FILTRU ULEI', items: [{ sku: 'MANN-HU7020Z', name: 'MANN-FILTER HU 7020 z', price: 44, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MANN-C30005', name: 'MANN-FILTER C 30 005', price: 79, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MANN-CUK26009', name: 'MANN-FILTER CUK 26 009', price: 92, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MANN-PU8028', name: 'MANN-FILTER PU 8028', price: 118, inStock: true, cat: 'Filtru Combustibil' }] }
           ],
           MAHLE: [
-            { group: 'FILTRU AER', items: [{ name: 'MAHLE LX 3525', inStock: true }] },
-            { group: 'FILTRU HABITACLU', items: [{ name: 'MAHLE LAK 888', inStock: true }] },
-            { group: 'FILTRU ULEI', items: [{ name: 'MAHLE OX 787D', inStock: true }] },
-            { group: 'FILTRU COMBUSTIBIL', items: [{ name: 'MAHLE KX 386', inStock: true }] }
+            { group: 'FILTRU ULEI', items: [{ sku: 'MAHLE-OX388D', name: 'MAHLE OX 388D', price: 41, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MAHLE-LX3525', name: 'MAHLE LX 3525', price: 74, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MAHLE-LAK888', name: 'MAHLE LAK 888', price: 86, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MAHLE-KX386D', name: 'MAHLE KX 386D', price: 112, inStock: true, cat: 'Filtru Combustibil' }] }
           ]
         }
       },
 
-      // 3. Audi A4 B8 2.0 TDI (CAGA)
+      // 4. VW Golf 7 1.4 TSI ACT (CZEA)
       {
-        slug: 'audi-a4-b8-caga',
-        brand: 'Audi',
-        model: 'A4 B8, 8K (2008-2015)',
-        engineLabel: 'A4 2.0 TDI (105 kW) · CAGA, CJCA',
-        title: 'Audi A4 B8 2.0 TDI (105 kW)',
-        years: '2008 - 2015',
-        codes: ['CAGA', 'CJCA'],
+        slug: 'vw-golf-7-czea',
+        brand: 'Volkswagen',
+        model: 'Golf 7, 5G (2013-2018)',
+        engineLabel: 'Golf 1.4 TSI ACT (110 kW / 150 CP) · CZEA',
+        title: 'Volkswagen Golf 7 1.4 TSI ACT (110 kW)',
+        years: '2013 - 2018',
+        codes: ['CZEA'],
         motor: {
-          qty: '5,0',
+          qty: '4,0',
           normal: {
             interval: 'La 15.000 km / 12 luni',
             products: [
-              { name: 'RAVENOL VMP SAE 5W-30', inStock: true },
-              { name: 'RAVENOL SMP SAE 5W-30', inStock: true }
+              { sku: 'RAV-VMP-5W30-4L', name: 'RAVENOL VMP SAE 5W-30 (4L)', price: 345, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-VSE-0W20-4L', name: 'RAVENOL VSE SAE 0W-20 (4L)', price: 369, inStock: true, cat: 'Ulei Motor' }
+            ]
+          },
+          extins: {
+            interval: 'La 30.000 km / 24 luni',
+            products: [{ sku: 'RAV-VMP-5W30-4L', name: 'RAVENOL VMP SAE 5W-30 (4L)', price: 345, inStock: true, cat: 'Ulei Motor' }]
+          }
+        },
+        manual: {
+          code: '02S (MQ250) 6/1',
+          qty: '2,1',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-MTF3-75W-1L', name: 'RAVENOL MTF-3 SAE 75W (1L)', price: 95, inStock: true, cat: 'Ulei Cutie Manuală' }]
+        },
+        auto: {
+          code: 'DSG DQ200 (0CW) 7/1',
+          qty: '1,9',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-MTF3-75W-1L', name: 'RAVENOL MTF-3 SAE 75W (1L)', price: 95, inStock: true, cat: 'Ulei Cutie Automată' }]
+        },
+        brake: {
+          qty: '1,0',
+          interval: 'La 24 luni',
+          products: [{ sku: 'RAV-DOT4LV-1L', name: 'RAVENOL DOT 4 LV (1L)', price: 62, inStock: true, cat: 'Lichid Frână' }]
+        },
+        coolant: {
+          qty: '7,0',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-ETC-C12EVO-1.5L', name: 'RAVENOL ETC Concentrate Protect C12evo (1.5L)', price: 65, inStock: true, cat: 'Antigel' }]
+        },
+        filters: {
+          MANN: [
+            { group: 'FILTRU ULEI', items: [{ sku: 'MANN-W712/95', name: 'MANN-FILTER W 712/95', price: 48, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MANN-C27009', name: 'MANN-FILTER C 27 009', price: 76, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MANN-CUK26009', name: 'MANN-FILTER CUK 26 009', price: 92, inStock: true, cat: 'Filtru Habitaclu' }] }
+          ],
+          MAHLE: [
+            { group: 'FILTRU ULEI', items: [{ sku: 'MAHLE-OC977/1', name: 'MAHLE OC 977/1', price: 45, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MAHLE-LX3525', name: 'MAHLE LX 3525', price: 74, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MAHLE-LAK888', name: 'MAHLE LAK 888', price: 86, inStock: true, cat: 'Filtru Habitaclu' }] }
+          ]
+        }
+      },
+
+      // 5. Skoda Octavia 3 1.6 TDI (CXXB, CLHA)
+      {
+        slug: 'skoda-octavia-3-cxxb',
+        brand: 'Skoda',
+        model: 'Octavia 3, 5E (2013-2020)',
+        engineLabel: 'Octavia 1.6 TDI (81 kW / 110 CP) · CXXB, CLHA',
+        title: 'Skoda Octavia 3 1.6 TDI (81 kW)',
+        years: '2013 - 2020',
+        codes: ['CXXB', 'CLHA'],
+        motor: {
+          qty: '4,6',
+          normal: {
+            interval: 'La 15.000 km / 12 luni',
+            products: [
+              { sku: 'RAV-VMP-5W30-5L', name: 'RAVENOL VMP SAE 5W-30 (5L)', price: 419, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-SMP-5W30-5L', name: 'RAVENOL SMP SAE 5W-30 (5L)', price: 389, inStock: true, cat: 'Ulei Motor' }
+            ]
+          },
+          extins: {
+            interval: 'La 30.000 km / 24 luni',
+            products: [{ sku: 'RAV-VSW-0W30-5L', name: 'RAVENOL VSW SAE 0W-30 (5L)', price: 444, inStock: true, cat: 'Ulei Motor' }]
+          }
+        },
+        manual: {
+          code: '0A4 (MQ250) 5/1',
+          qty: '1,9',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-MTF3-75W-1L', name: 'RAVENOL MTF-3 SAE 75W (1L)', price: 95, inStock: true, cat: 'Ulei Cutie Manuală' }]
+        },
+        auto: null,
+        brake: {
+          qty: '1,0',
+          interval: 'La 24 luni',
+          products: [{ sku: 'RAV-DOT4LV-1L', name: 'RAVENOL DOT 4 LV (1L)', price: 62, inStock: true, cat: 'Lichid Frână' }]
+        },
+        coolant: {
+          qty: '8,2',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-ETC-C12EVO-1.5L', name: 'RAVENOL ETC Concentrate Protect C12evo (1.5L)', price: 65, inStock: true, cat: 'Antigel' }]
+        },
+        filters: {
+          MANN: [
+            { group: 'FILTRU ULEI', items: [{ sku: 'MANN-HU7020Z', name: 'MANN-FILTER HU 7020 z', price: 44, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MANN-C30005', name: 'MANN-FILTER C 30 005', price: 79, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MANN-CUK26009', name: 'MANN-FILTER CUK 26 009', price: 92, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MANN-PU8028', name: 'MANN-FILTER PU 8028', price: 118, inStock: true, cat: 'Filtru Combustibil' }] }
+          ],
+          MAHLE: [
+            { group: 'FILTRU ULEI', items: [{ sku: 'MAHLE-OX388D', name: 'MAHLE OX 388D', price: 41, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MAHLE-LX3525', name: 'MAHLE LX 3525', price: 74, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MAHLE-LAK888', name: 'MAHLE LAK 888', price: 86, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MAHLE-KX386D', name: 'MAHLE KX 386D', price: 112, inStock: true, cat: 'Filtru Combustibil' }] }
+          ]
+        }
+      },
+
+      // 6. Audi A4 B8 / B9 2.0 TDI (DETA, DESA)
+      {
+        slug: 'audi-a4-b9-deta',
+        brand: 'Audi',
+        model: 'A4 B8 / B9 (2015-2020)',
+        engineLabel: 'A4 2.0 TDI (140 kW / 190 CP) · DETA, DESA',
+        title: 'Audi A4 B9 2.0 TDI (140 kW)',
+        years: '2015 - 2020',
+        codes: ['DETA', 'DESA'],
+        motor: {
+          qty: '4,7',
+          normal: {
+            interval: 'La 15.000 km / 12 luni',
+            products: [
+              { sku: 'RAV-VMP-5W30-5L', name: 'RAVENOL VMP SAE 5W-30 (5L)', price: 419, inStock: true, cat: 'Ulei Motor' }
             ]
           },
           extins: {
             interval: 'La 30.000 km / 24 luni',
             products: [
-              { name: 'RAVENOL VSW SAE 0W-30', inStock: true },
-              { name: 'RAVENOL VMP SAE 5W-30', inStock: true }
+              { sku: 'RAV-VSW-0W30-5L', name: 'RAVENOL VSW SAE 0W-30 (5L)', price: 444, inStock: true, cat: 'Ulei Motor' }
             ]
           }
         },
-        manual: {
-          code: '0B1 / 0B2 6/1',
-          qty: '4,0',
-          interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL MTF-3 SAE 75W', inStock: true }
-          ]
-        },
+        manual: null,
         auto: {
-          code: 'Multitronic 0AW (CVT)',
-          qty: '7,0',
+          code: 'S-Tronic DL382 (0CK) 7/1',
+          qty: '4,5',
           interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL CVT Fluid', inStock: true }
-          ]
+          products: [{ sku: 'RAV-DCT-LV-1L', name: 'RAVENOL DCT-LV Fluid (1L)', price: 98, inStock: true, cat: 'Ulei Cutie Automată' }]
         },
         brake: {
           qty: '1,0',
           interval: 'La 24 luni',
-          products: [
-            { name: 'RAVENOL DOT 4 LV', inStock: true }
-          ]
+          products: [{ sku: 'RAV-DOT4LV-1L', name: 'RAVENOL DOT 4 LV (1L)', price: 62, inStock: true, cat: 'Lichid Frână' }]
         },
         coolant: {
-          qty: '8,0',
+          qty: '8,5',
           interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL ETC Concentrate Protect C12evo', inStock: true }
-          ]
+          products: [{ sku: 'RAV-ETC-C12EVO-1.5L', name: 'RAVENOL ETC Concentrate Protect C12evo (1.5L)', price: 65, inStock: true, cat: 'Antigel' }]
         },
         filters: {
           MANN: [
-            { group: 'FILTRU AER', items: [{ name: 'MANN-FILTER C 32 130', inStock: true }] },
-            { group: 'FILTRU HABITACLU', items: [{ name: 'MANN-FILTER CUK 2450', inStock: true }] },
-            { group: 'FILTRU ULEI', items: [{ name: 'MANN-FILTER HU 719/7 x', inStock: true }] },
-            { group: 'FILTRU COMBUSTIBIL', items: [{ name: 'MANN-FILTER WK 6003', inStock: true }] }
+            { group: 'FILTRU ULEI', items: [{ sku: 'MANN-HU7020Z', name: 'MANN-FILTER HU 7020 z', price: 44, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MANN-C17013', name: 'MANN-FILTER C 17 013', price: 96, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MANN-CUK31003', name: 'MANN-FILTER CUK 31 003', price: 105, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MANN-WK6031', name: 'MANN-FILTER WK 6031', price: 129, inStock: true, cat: 'Filtru Combustibil' }] }
           ],
           MAHLE: [
-            { group: 'FILTRU AER', items: [{ name: 'MAHLE LX 2046', inStock: true }] },
-            { group: 'FILTRU HABITACLU', items: [{ name: 'MAHLE LAK 386', inStock: true }] },
-            { group: 'FILTRU ULEI', items: [{ name: 'MAHLE OX 188D', inStock: true }] },
-            { group: 'FILTRU COMBUSTIBIL', items: [{ name: 'MAHLE KL 913', inStock: true }] }
+            { group: 'FILTRU ULEI', items: [{ sku: 'MAHLE-OX388D', name: 'MAHLE OX 388D', price: 41, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MAHLE-LX3233/6', name: 'MAHLE LX 3233/6', price: 89, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MAHLE-LAK1161', name: 'MAHLE LAK 1161', price: 98, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MAHLE-KL913', name: 'MAHLE KL 913', price: 122, inStock: true, cat: 'Filtru Combustibil' }] }
           ]
         }
       },
 
-      // 4. BMW Seria 3 F30 320d (N47D20C)
+      // 7. BMW Seria 3 F30 320d (N47D20C, B47D20A)
       {
         slug: 'bmw-f30-n47',
         brand: 'BMW',
-        model: 'Seria 3, F30 (2011-2019)',
-        engineLabel: '320d (135 kW) · N47D20C',
-        title: 'BMW 320d F30 (135 kW)',
-        years: '2011 - 2015',
-        codes: ['N47D20C'],
+        model: 'Seria 3, F30 (2012-2018)',
+        engineLabel: '320d (135-140 kW) · N47D20C, B47D20A',
+        title: 'BMW Seria 3 F30 320d (135-140 kW)',
+        years: '2012 - 2018',
+        codes: ['N47D20C', 'B47D20A'],
         motor: {
           qty: '5,2',
           normal: {
             interval: 'La 15.000 km / 12 luni',
             products: [
-              { name: 'RAVENOL VMP SAE 5W-30', inStock: true },
-              { name: 'RAVENOL REP SAE 5W-30', inStock: true },
-              { name: 'RAVENOL SMP SAE 5W-30', inStock: true }
+              { sku: 'RAV-VMP-5W30-5L', name: 'RAVENOL VMP SAE 5W-30 (5L)', price: 419, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-REP-5W30-5L', name: 'RAVENOL REP SAE 5W-30 (5L)', price: 435, inStock: true, cat: 'Ulei Motor' }
             ]
           },
           extins: {
             interval: 'La 30.000 km / 24 luni',
             products: [
-              { name: 'RAVENOL VMP SAE 5W-30', inStock: true },
-              { name: 'RAVENOL ALS SAE 0W-30', inStock: false }
+              { sku: 'RAV-ALS-0W30-5L', name: 'RAVENOL ALS SAE 0W-30 (5L)', price: 0, inStock: false, cat: 'Ulei Motor' }
             ]
           }
         },
@@ -982,270 +1067,444 @@
           code: 'GS6-37DZ 6/1',
           qty: '1,6',
           interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL MTF-3 SAE 75W', inStock: true }
-          ]
+          products: [{ sku: 'RAV-MTF3-75W-1L', name: 'RAVENOL MTF-3 SAE 75W (1L)', price: 95, inStock: true, cat: 'Ulei Cutie Manuală' }]
         },
         auto: {
-          code: 'ZF 8HP45 (GA8HP45Z)',
+          code: 'ZF 8HP45 / 8HP50',
           qty: '8,5',
           interval: 'La 60.000 - 80.000 km',
-          products: [
-            { name: 'RAVENOL ATF 8HP Fluid', inStock: true }
-          ]
+          products: [{ sku: 'RAV-ATF-8HP-1L', name: 'RAVENOL ATF 8HP Fluid (1L)', price: 112, inStock: true, cat: 'Ulei Cutie Automată' }]
         },
         brake: {
           qty: '1,0',
           interval: 'La 24 luni',
-          products: [
-            { name: 'RAVENOL DOT 4 LV', inStock: true }
-          ]
+          products: [{ sku: 'RAV-DOT4LV-1L', name: 'RAVENOL DOT 4 LV (1L)', price: 62, inStock: true, cat: 'Lichid Frână' }]
         },
         coolant: {
           qty: '7,4',
           interval: 'La 48 luni',
-          products: [
-            { name: 'RAVENOL TTC Concentrate Protect C11', inStock: true }
-          ]
+          products: [{ sku: 'RAV-TTC-C11-1.5L', name: 'RAVENOL TTC Concentrate Protect C11 (1.5L)', price: 58, inStock: true, cat: 'Antigel' }]
         },
         filters: {
           MANN: [
-            { group: 'FILTRU AER', items: [{ name: 'MANN-FILTER C 24 025', inStock: true }] },
-            { group: 'FILTRU HABITACLU', items: [{ name: 'MANN-FILTER CUK 25 001', inStock: true }] },
-            { group: 'FILTRU ULEI', items: [{ name: 'MANN-FILTER HU 6004 x', inStock: true }] },
-            { group: 'FILTRU COMBUSTIBIL', items: [{ name: 'MANN-FILTER WK 5002 x', inStock: true }] }
+            { group: 'FILTRU ULEI', items: [{ sku: 'MANN-HU6004X', name: 'MANN-FILTER HU 6004 x', price: 58, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MANN-C24025', name: 'MANN-FILTER C 24 025', price: 109, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MANN-CUK25001', name: 'MANN-FILTER CUK 25 001', price: 118, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MANN-WK5002X', name: 'MANN-FILTER WK 5002 x', price: 139, inStock: true, cat: 'Filtru Combustibil' }] }
           ],
           MAHLE: [
-            { group: 'FILTRU AER', items: [{ name: 'MAHLE LX 2077/4', inStock: true }] },
-            { group: 'FILTRU HABITACLU', items: [{ name: 'MAHLE LAK 812', inStock: true }] },
-            { group: 'FILTRU ULEI', items: [{ name: 'MAHLE OX 404D', inStock: true }] },
-            { group: 'FILTRU COMBUSTIBIL', items: [{ name: 'MAHLE KL 579D', inStock: true }] }
+            { group: 'FILTRU ULEI', items: [{ sku: 'MAHLE-OX404D', name: 'MAHLE OX 404D', price: 54, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MAHLE-LX2077/4', name: 'MAHLE LX 2077/4', price: 102, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MAHLE-LAK811', name: 'MAHLE LAK 811', price: 110, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MAHLE-KL737D', name: 'MAHLE KL 737D', price: 132, inStock: true, cat: 'Filtru Combustibil' }] }
           ]
         }
       },
 
-      // 5. Skoda Octavia III 1.4 TSI (CZDA)
+      // 8. Dacia Logan 2 / Duster 1.5 dCi (K9K)
       {
-        slug: 'skoda-octavia3-czda',
-        brand: 'Skoda',
-        model: 'Octavia III, 5E (2013-2020)',
-        engineLabel: 'Octavia 1.4 TSI (110 kW) · CZDA, CHPA',
-        title: 'Skoda Octavia III 1.4 TSI (110 kW)',
-        years: '2015 - 2020',
-        codes: ['CZDA', 'CHPA'],
-        motor: {
-          qty: '4,0',
-          normal: {
-            interval: 'La 15.000 km / 12 luni',
-            products: [
-              { name: 'RAVENOL VMP SAE 5W-30', inStock: true },
-              { name: 'RAVENOL VST SAE 5W-40', inStock: true }
-            ]
-          },
-          extins: {
-            interval: 'La 30.000 km / 24 luni',
-            products: [
-              { name: 'RAVENOL VMP SAE 5W-30', inStock: true },
-              { name: 'RAVENOL VSW SAE 0W-30', inStock: true }
-            ]
-          }
-        },
-        manual: {
-          code: '02S (MQ250) 6/1',
-          qty: '2,1',
-          interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL MTF-3 SAE 75W', inStock: true }
-          ]
-        },
-        auto: {
-          code: 'DSG DQ200 (0CW) 7/1',
-          qty: '1,9',
-          interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL MTF-3 SAE 75W', inStock: true },
-            { name: 'RAVENOL SSF Special Servolenkung Fluid (Mecatronic)', inStock: false }
-          ]
-        },
-        brake: {
-          qty: '1,0',
-          interval: 'La 24 luni',
-          products: [
-            { name: 'RAVENOL DOT 4 LV', inStock: true }
-          ]
-        },
-        coolant: {
-          qty: '7,0',
-          interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL ETC Concentrate Protect C12evo', inStock: true }
-          ]
-        },
-        filters: {
-          MANN: [
-            { group: 'FILTRU AER', items: [{ name: 'MANN-FILTER C 27 009', inStock: true }] },
-            { group: 'FILTRU HABITACLU', items: [{ name: 'MANN-FILTER CUK 26 009', inStock: true }] },
-            { group: 'FILTRU ULEI', items: [{ name: 'MANN-FILTER W 712/95', inStock: true }] }
-          ],
-          MAHLE: [
-            { group: 'FILTRU AER', items: [{ name: 'MAHLE LX 3502', inStock: true }] },
-            { group: 'FILTRU HABITACLU', items: [{ name: 'MAHLE LAK 888', inStock: true }] },
-            { group: 'FILTRU ULEI', items: [{ name: 'MAHLE OC 977/1', inStock: true }] }
-          ]
-        }
-      },
-
-      // 6. Dacia Duster II 1.5 Blue dCi (K9K 872)
-      {
-        slug: 'dacia-duster2-k9k',
+        slug: 'dacia-logan2-k9k',
         brand: 'Dacia',
-        model: 'Duster II, HM (2018-2024)',
-        engineLabel: 'Duster 1.5 Blue dCi (85 kW) · K9K 872',
-        title: 'Dacia Duster II 1.5 Blue dCi (85 kW)',
-        years: '2018 - 2024',
-        codes: ['K9K 872'],
+        model: 'Logan 2 / Duster (2013-2020)',
+        engineLabel: '1.5 dCi (66-80 kW) · K9K',
+        title: 'Dacia Logan 2 / Duster 1.5 dCi',
+        years: '2013 - 2020',
+        codes: ['K9K'],
         motor: {
-          qty: '5,5',
+          qty: '4,5',
           normal: {
             interval: 'La 15.000 km / 12 luni',
             products: [
-              { name: 'RAVENOL RNV SAE 5W-30', inStock: true },
-              { name: 'RAVENOL HDS SAE 5W-30', inStock: true }
+              { sku: 'RAV-RNV-5W30-5L', name: 'RAVENOL RNV SAE 5W-30 (5L)', price: 329, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-HDS-5W30-5L', name: 'RAVENOL HDS SAE 5W-30 (5L)', price: 299, inStock: true, cat: 'Ulei Motor' }
             ]
           },
           extins: null
         },
         manual: {
-          code: 'TL4 / TL8 6/1',
+          code: 'JR5 / TL4 5/1 - 6/1',
           qty: '2,4',
           interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL MTF-2 SAE 75W-80', inStock: true }
-          ]
+          products: [{ sku: 'RAV-MTF2-75W80-1L', name: 'RAVENOL MTF-2 SAE 75W-80 (1L)', price: 85, inStock: true, cat: 'Ulei Cutie Manuală' }]
         },
         auto: null,
         brake: {
           qty: '1,0',
           interval: 'La 24 luni',
-          products: [
-            { name: 'RAVENOL DOT 4 LV', inStock: true }
-          ]
+          products: [{ sku: 'RAV-DOT4LV-1L', name: 'RAVENOL DOT 4 LV (1L)', price: 62, inStock: true, cat: 'Lichid Frână' }]
         },
         coolant: {
-          qty: '6,2',
+          qty: '6,0',
           interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL OTC Concentrate Protect C12+', inStock: true }
-          ]
+          products: [{ sku: 'RAV-OTC-C12P-1.5L', name: 'RAVENOL OTC Concentrate Protect C12+ (1.5L)', price: 59, inStock: true, cat: 'Antigel' }]
         },
         filters: {
           MANN: [
-            { group: 'FILTRU AER', items: [{ name: 'MANN-FILTER C 27 030', inStock: true }] },
-            { group: 'FILTRU HABITACLU', items: [{ name: 'MANN-FILTER CUK 22 011', inStock: true }] },
-            { group: 'FILTRU ULEI', items: [{ name: 'MANN-FILTER HU 10 002 z', inStock: true }] },
-            { group: 'FILTRU COMBUSTIBIL', items: [{ name: 'MANN-FILTER PU 9011 z KIT', inStock: true }] }
+            { group: 'FILTRU ULEI', items: [{ sku: 'MANN-W79', name: 'MANN-FILTER W 79', price: 36, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MANN-C27029', name: 'MANN-FILTER C 27 029', price: 64, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MANN-CU22011', name: 'MANN-FILTER CU 22 011', price: 58, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MANN-WK9034', name: 'MANN-FILTER WK 9034', price: 119, inStock: true, cat: 'Filtru Combustibil' }] }
           ],
           MAHLE: [
-            { group: 'FILTRU AER', items: [{ name: 'MAHLE LX 3782', inStock: true }] },
-            { group: 'FILTRU HABITACLU', items: [{ name: 'MAHLE LAK 889', inStock: true }] },
-            { group: 'FILTRU ULEI', items: [{ name: 'MAHLE OX 968D', inStock: true }] },
-            { group: 'FILTRU COMBUSTIBIL', items: [{ name: 'MAHLE KX 490D', inStock: true }] }
+            { group: 'FILTRU ULEI', items: [{ sku: 'MAHLE-OC727', name: 'MAHLE OC 727', price: 34, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MAHLE-LX3061', name: 'MAHLE LX 3061', price: 59, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MAHLE-LA877', name: 'MAHLE LA 877', price: 54, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MAHLE-KL440/18', name: 'MAHLE KL 440/18', price: 112, inStock: true, cat: 'Filtru Combustibil' }] }
           ]
         }
       },
 
-      // 7. Mercedes-Benz Clasa C W205 C 220 d (OM 651.921)
+      // 9. Dacia Logan 3 / Sandero 3 1.0 TCe Eco-G (H4D 480)
       {
-        slug: 'mb-w205-om651',
-        brand: 'Mercedes-Benz',
-        model: 'Clasa C, W205 (2014-2021)',
-        engineLabel: 'C 220 d (125 kW) · OM 651.921',
-        title: 'Mercedes-Benz C 220 d W205 (125 kW)',
-        years: '2014 - 2018',
-        codes: ['OM 651.921'],
+        slug: 'dacia-logan3-h4d',
+        brand: 'Dacia',
+        model: 'Logan 3 / Sandero 3 (2021-2025)',
+        engineLabel: '1.0 TCe Eco-G (74 kW / 100 CP) · H4D 480',
+        title: 'Dacia Logan 3 / Sandero 3 1.0 TCe Eco-G',
+        years: '2021 - 2025',
+        codes: ['H4D 480'],
         motor: {
-          qty: '6,0',
+          qty: '4,1',
           normal: {
             interval: 'La 15.000 km / 12 luni',
             products: [
-              { name: 'RAVENOL VMP SAE 5W-30', inStock: true },
-              { name: 'RAVENOL REP SAE 5W-30', inStock: true },
-              { name: 'RAVENOL HLS SAE 5W-30', inStock: true }
+              { sku: 'RAV-RNV-5W30-5L', name: 'RAVENOL RNV SAE 5W-30 (5L)', price: 329, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-RNF-0W20-5L', name: 'RAVENOL RNF SAE 0W-20 (5L)', price: 379, inStock: true, cat: 'Ulei Motor' }
+            ]
+          },
+          extins: null
+        },
+        manual: {
+          code: 'JT4 6/1',
+          qty: '2,2',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-MTF2-75W80-1L', name: 'RAVENOL MTF-2 SAE 75W-80 (1L)', price: 85, inStock: true, cat: 'Ulei Cutie Manuală' }]
+        },
+        auto: null,
+        brake: {
+          qty: '1,0',
+          interval: 'La 24 luni',
+          products: [{ sku: 'RAV-DOT4LV-1L', name: 'RAVENOL DOT 4 LV (1L)', price: 62, inStock: true, cat: 'Lichid Frână' }]
+        },
+        coolant: {
+          qty: '5,8',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-OTC-C12P-1.5L', name: 'RAVENOL OTC Concentrate Protect C12+ (1.5L)', price: 59, inStock: true, cat: 'Antigel' }]
+        },
+        filters: {
+          MANN: [
+            { group: 'FILTRU ULEI', items: [{ sku: 'MANN-HU10002Z', name: 'MANN-FILTER HU 10 002 z', price: 42, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MANN-C22018', name: 'MANN-FILTER C 22 018', price: 69, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MANN-CU22011', name: 'MANN-FILTER CU 22 011', price: 58, inStock: true, cat: 'Filtru Habitaclu' }] }
+          ],
+          MAHLE: [
+            { group: 'FILTRU ULEI', items: [{ sku: 'MAHLE-OX968D', name: 'MAHLE OX 968D', price: 39, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MAHLE-LX4125', name: 'MAHLE LX 4125', price: 64, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MAHLE-LA877', name: 'MAHLE LA 877', price: 54, inStock: true, cat: 'Filtru Habitaclu' }] }
+          ]
+        }
+      },
+
+      // 10. Renault Megane 4 1.5 dCi / Blue dCi (K9K 656, K9K 872)
+      {
+        slug: 'renault-megane4-k9k',
+        brand: 'Renault',
+        model: 'Megane 4 (2016-2022)',
+        engineLabel: '1.5 dCi / Blue dCi (81-85 kW) · K9K 656, K9K 872',
+        title: 'Renault Megane 4 1.5 dCi / Blue dCi',
+        years: '2016 - 2022',
+        codes: ['K9K 656', 'K9K 872'],
+        motor: {
+          qty: '4,8',
+          normal: {
+            interval: 'La 15.000 km / 12 luni',
+            products: [
+              { sku: 'RAV-RNV-5W30-5L', name: 'RAVENOL RNV SAE 5W-30 (5L)', price: 329, inStock: true, cat: 'Ulei Motor' }
+            ]
+          },
+          extins: null
+        },
+        manual: {
+          code: 'TL4 6/1',
+          qty: '2,4',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-MTF2-75W80-1L', name: 'RAVENOL MTF-2 SAE 75W-80 (1L)', price: 85, inStock: true, cat: 'Ulei Cutie Manuală' }]
+        },
+        auto: {
+          code: 'EDC DW5 (7 trepte)',
+          qty: '4,0',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-DCT-LV-1L', name: 'RAVENOL DCT-LV Fluid (1L)', price: 98, inStock: true, cat: 'Ulei Cutie Automată' }]
+        },
+        brake: {
+          qty: '1,0',
+          interval: 'La 24 luni',
+          products: [{ sku: 'RAV-DOT4LV-1L', name: 'RAVENOL DOT 4 LV (1L)', price: 62, inStock: true, cat: 'Lichid Frână' }]
+        },
+        coolant: {
+          qty: '6,5',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-OTC-C12P-1.5L', name: 'RAVENOL OTC Concentrate Protect C12+ (1.5L)', price: 59, inStock: true, cat: 'Antigel' }]
+        },
+        filters: {
+          MANN: [
+            { group: 'FILTRU ULEI', items: [{ sku: 'MANN-HU10002Z', name: 'MANN-FILTER HU 10 002 z', price: 42, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MANN-C27030', name: 'MANN-FILTER C 27 030', price: 76, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MANN-CUK25012', name: 'MANN-FILTER CUK 25 012', price: 88, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MANN-PU9011Z', name: 'MANN-FILTER PU 9011 z KIT', price: 135, inStock: true, cat: 'Filtru Combustibil' }] }
+          ],
+          MAHLE: [
+            { group: 'FILTRU ULEI', items: [{ sku: 'MAHLE-OX968D', name: 'MAHLE OX 968D', price: 39, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MAHLE-LX3782', name: 'MAHLE LX 3782', price: 71, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MAHLE-LAK1189', name: 'MAHLE LAK 1189', price: 82, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MAHLE-KX490D', name: 'MAHLE KX 490D', price: 128, inStock: true, cat: 'Filtru Combustibil' }] }
+          ]
+        }
+      },
+
+      // 11. Mercedes-Benz C-Class W204/W205 C 220 CDI/d (OM651)
+      {
+        slug: 'mb-w205-om651',
+        brand: 'Mercedes-Benz',
+        model: 'C-Class W204 / W205 (2011-2018)',
+        engineLabel: 'C 220 CDI / d (125 kW / 170 CP) · OM651.911, OM651.921',
+        title: 'Mercedes-Benz C 220 CDI / d (125 kW)',
+        years: '2011 - 2018',
+        codes: ['OM651.921', 'OM651.911'],
+        motor: {
+          qty: '6,5',
+          normal: {
+            interval: 'La 15.000 km / 12 luni',
+            products: [
+              { sku: 'RAV-VMP-5W30-5L', name: 'RAVENOL VMP SAE 5W-30 (5L)', price: 419, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-RUP-5W40-5L', name: 'RAVENOL RUP SAE 5W-40 (5L)', price: 449, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-VMO-5W40-5L', name: 'RAVENOL VMO SAE 5W-40 (5L)', price: 329, inStock: true, cat: 'Ulei Motor' }
             ]
           },
           extins: {
             interval: 'La 25.000 km / 12 luni',
-            products: [
-              { name: 'RAVENOL VMP SAE 5W-30', inStock: true }
-            ]
+            products: [{ sku: 'RAV-VMP-5W30-5L', name: 'RAVENOL VMP SAE 5W-30 (5L)', price: 419, inStock: true, cat: 'Ulei Motor' }]
           }
         },
         manual: {
           code: '711.653 6/1',
           qty: '1,8',
           interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL MTF-2 SAE 75W-80', inStock: true }
-          ]
+          products: [{ sku: 'RAV-MTF2-75W80-1L', name: 'RAVENOL MTF-2 SAE 75W-80 (1L)', price: 85, inStock: true, cat: 'Ulei Cutie Manuală' }]
         },
         auto: {
-          code: '7G-Tronic Plus (722.9) / 9G-Tronic (725.0)',
+          code: '7G-Tronic Plus (722.9)',
           qty: '9,0',
           interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL ATF M 9-FE Serie', inStock: true },
-            { name: 'RAVENOL ATF M 9-G Serie', inStock: false }
-          ]
+          products: [{ sku: 'RAV-ATF-M9FE-1L', name: 'RAVENOL ATF M 9-FE Serie (1L)', price: 88, inStock: true, cat: 'Ulei Cutie Automată' }]
         },
         brake: {
           qty: '1,0',
           interval: 'La 24 luni',
-          products: [
-            { name: 'RAVENOL DOT 4 LV', inStock: true }
-          ]
+          products: [{ sku: 'RAV-DOT4LV-1L', name: 'RAVENOL DOT 4 LV (1L)', price: 62, inStock: true, cat: 'Lichid Frână' }]
         },
         coolant: {
           qty: '10,2',
           interval: 'La 60.000 km',
-          products: [
-            { name: 'RAVENOL LTC Concentrate Protect C12++', inStock: true }
-          ]
+          products: [{ sku: 'RAV-LTC-C12PP-1.5L', name: 'RAVENOL LTC Concentrate Protect C12++ (1.5L)', price: 64, inStock: true, cat: 'Antigel' }]
         },
         filters: {
           MANN: [
-            { group: 'FILTRU AER', items: [{ name: 'MANN-FILTER C 28 004', inStock: true }] },
-            { group: 'FILTRU HABITACLU', items: [{ name: 'MANN-FILTER CUK 26 023', inStock: true }] },
-            { group: 'FILTRU ULEI', items: [{ name: 'MANN-FILTER HU 7010 z', inStock: true }] },
-            { group: 'FILTRU COMBUSTIBIL', items: [{ name: 'MANN-FILTER WK 820/17', inStock: true }] }
+            { group: 'FILTRU ULEI', items: [{ sku: 'MANN-HU7010Z', name: 'MANN-FILTER HU 7010 z', price: 54, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MANN-C35003', name: 'MANN-FILTER C 35 003', price: 112, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MANN-CUK26023', name: 'MANN-FILTER CUK 26 023', price: 119, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MANN-WK820/17', name: 'MANN-FILTER WK 820/17', price: 185, inStock: true, cat: 'Filtru Combustibil' }] }
           ],
           MAHLE: [
-            { group: 'FILTRU AER', items: [{ name: 'MAHLE LX 3812', inStock: true }] },
-            { group: 'FILTRU HABITACLU', items: [{ name: 'MAHLE LAK 1126', inStock: true }] },
-            { group: 'FILTRU ULEI', items: [{ name: 'MAHLE OX 153/7D', inStock: true }] },
-            { group: 'FILTRU COMBUSTIBIL', items: [{ name: 'MAHLE KL 915', inStock: true }] }
+            { group: 'FILTRU ULEI', items: [{ sku: 'MAHLE-OX153/7D', name: 'MAHLE OX 153/7D', price: 51, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MAHLE-LX1686/1', name: 'MAHLE LX 1686/1', price: 105, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MAHLE-LAK1126', name: 'MAHLE LAK 1126', price: 112, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MAHLE-KL913', name: 'MAHLE KL 913', price: 175, inStock: true, cat: 'Filtru Combustibil' }] }
+          ]
+        }
+      },
+
+      // 12. Ford Focus 3 / Mondeo 5 2.0 TDCi (T7MB, T7MA)
+      {
+        slug: 'ford-focus3-t7mb',
+        brand: 'Ford',
+        model: 'Focus 3 / Mondeo 5 (2014-2019)',
+        engineLabel: '2.0 TDCi (110 kW / 150 CP) · T7MB, T7MA',
+        title: 'Ford Focus 3 / Mondeo 5 2.0 TDCi (110 kW)',
+        years: '2014 - 2019',
+        codes: ['T7MB', 'T7MA'],
+        motor: {
+          qty: '6,1',
+          normal: {
+            interval: 'La 15.000 km / 12 luni',
+            products: [
+              { sku: 'RAV-FDS-5W30-5L', name: 'RAVENOL FDS SAE 5W-30 (5L)', price: 365, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-FO-5W30-5L', name: 'RAVENOL FO SAE 5W-30 (5L)', price: 279, inStock: true, cat: 'Ulei Motor' }
+            ]
+          },
+          extins: null
+        },
+        manual: {
+          code: 'MMT6 6/1',
+          qty: '1,75',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-MTF3-75W-1L', name: 'RAVENOL MTF-3 SAE 75W (1L)', price: 95, inStock: true, cat: 'Ulei Cutie Manuală' }]
+        },
+        auto: {
+          code: 'PowerShift MPS6 (6DCT450)',
+          qty: '7,0',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-DCT-DSG-1L', name: 'RAVENOL DCT/DSG Getriebe Fluid (1L)', price: 89, inStock: true, cat: 'Ulei Cutie Automată' }]
+        },
+        brake: {
+          qty: '1,0',
+          interval: 'La 24 luni',
+          products: [{ sku: 'RAV-DOT4LV-1L', name: 'RAVENOL DOT 4 LV (1L)', price: 62, inStock: true, cat: 'Lichid Frână' }]
+        },
+        coolant: {
+          qty: '8,5',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-OTC-C12P-1.5L', name: 'RAVENOL OTC Concentrate Protect C12+ (1.5L)', price: 59, inStock: true, cat: 'Antigel' }]
+        },
+        filters: {
+          MANN: [
+            { group: 'FILTRU ULEI', items: [{ sku: 'MANN-HU711/51X', name: 'MANN-FILTER HU 711/51 x', price: 46, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MANN-C16134/2', name: 'MANN-FILTER C 16 134/2', price: 82, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MANN-CUK25007', name: 'MANN-FILTER CUK 25 007', price: 89, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MANN-PU7011Z', name: 'MANN-FILTER PU 7011 z', price: 114, inStock: true, cat: 'Filtru Combustibil' }] }
+          ],
+          MAHLE: [
+            { group: 'FILTRU ULEI', items: [{ sku: 'MAHLE-OX339/2D', name: 'MAHLE OX 339/2D', price: 43, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MAHLE-LX1780/3', name: 'MAHLE LX 1780/3', price: 76, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MAHLE-LAK878', name: 'MAHLE LAK 878', price: 84, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MAHLE-KX338/26D', name: 'MAHLE KX 338/26D', price: 108, inStock: true, cat: 'Filtru Combustibil' }] }
+          ]
+        }
+      },
+
+      // 13. Opel Astra K 1.6 CDTI (B16DTH, B16DTE)
+      {
+        slug: 'opel-astra-k-b16dth',
+        brand: 'Opel',
+        model: 'Astra K (2015-2021)',
+        engineLabel: '1.6 CDTI (81-100 kW) · B16DTH, B16DTE',
+        title: 'Opel Astra K 1.6 CDTI (81-100 kW)',
+        years: '2015 - 2021',
+        codes: ['B16DTH', 'B16DTE'],
+        motor: {
+          qty: '5,0',
+          normal: {
+            interval: 'La 15.000 km / 12 luni',
+            products: [
+              { sku: 'RAV-DXG-5W30-5L', name: 'RAVENOL DXG SAE 5W-30 (5L)', price: 379, inStock: true, cat: 'Ulei Motor' },
+              { sku: 'RAV-HLS-5W30-5L', name: 'RAVENOL HLS SAE 5W-30 (5L)', price: 335, inStock: true, cat: 'Ulei Motor' }
+            ]
+          },
+          extins: null
+        },
+        manual: {
+          code: 'M32 6/1',
+          qty: '2,2',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-MTF3-75W-1L', name: 'RAVENOL MTF-3 SAE 75W (1L)', price: 95, inStock: true, cat: 'Ulei Cutie Manuală' }]
+        },
+        auto: null,
+        brake: {
+          qty: '1,0',
+          interval: 'La 24 luni',
+          products: [{ sku: 'RAV-DOT4LV-1L', name: 'RAVENOL DOT 4 LV (1L)', price: 62, inStock: true, cat: 'Lichid Frână' }]
+        },
+        coolant: {
+          qty: '6,8',
+          interval: 'La 60.000 km',
+          products: [{ sku: 'RAV-OTC-C12P-1.5L', name: 'RAVENOL OTC Concentrate Protect C12+ (1.5L)', price: 59, inStock: true, cat: 'Antigel' }]
+        },
+        filters: {
+          MANN: [
+            { group: 'FILTRU ULEI', items: [{ sku: 'MANN-HU6019Z', name: 'MANN-FILTER HU 6019 z', price: 47, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MANN-C29031', name: 'MANN-FILTER C 29 031', price: 79, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MANN-CUK24003', name: 'MANN-FILTER CUK 24 003', price: 85, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MANN-PU9001X', name: 'MANN-FILTER PU 9001 x', price: 112, inStock: true, cat: 'Filtru Combustibil' }] }
+          ],
+          MAHLE: [
+            { group: 'FILTRU ULEI', items: [{ sku: 'MAHLE-OX1041D', name: 'MAHLE OX 1041D', price: 44, inStock: true, cat: 'Filtru Ulei' }] },
+            { group: 'FILTRU AER', items: [{ sku: 'MAHLE-LX4065', name: 'MAHLE LX 4065', price: 74, inStock: true, cat: 'Filtru Aer' }] },
+            { group: 'FILTRU HABITACLU', items: [{ sku: 'MAHLE-LAK1161', name: 'MAHLE LAK 1161', price: 79, inStock: true, cat: 'Filtru Habitaclu' }] },
+            { group: 'FILTRU COMBUSTIBIL', items: [{ sku: 'MAHLE-KX442D', name: 'MAHLE KX 442D', price: 105, inStock: true, cat: 'Filtru Combustibil' }] }
           ]
         }
       }
     ];
 
     // =========================================================================
-    // 4. STARE APLICAȚIE & ELEMENTE DOM
+    // 3. STARE GLOBALĂ & PERSISTENȚĂ LOCALSTORAGE
     // =========================================================================
+    const CART_STORAGE_KEY = 'dmauto_config_cart_v2';
+    const FREE_SHIPPING_THRESHOLD = 599;
+
     let currentVehicle = null;
     let currentCode = '';
     let currentFilterBrand = 'MANN';
+    let cart = []; // [{ sku, name, price, qty, cat }]
+    let waInitialized = false;
 
     const selectBrand = document.getElementById('selectBrand');
     const selectModel = document.getElementById('selectModel');
     const selectEngine = document.getElementById('selectEngine');
     const selectCode = document.getElementById('selectCode');
+    const quickSearchInput = document.getElementById('quickSearchInput');
+    const searchResultsBox = document.getElementById('searchResultsBox');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+    function loadCartFromStorage() {
+      try {
+        const raw = localStorage.getItem(CART_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) cart = parsed;
+        }
+      } catch (e) {
+        cart = [];
+      }
+    }
+
+    function saveCartToStorage() {
+      try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      } catch (e) {}
+    }
 
     // =========================================================================
-    // 5. POPULARE DROPDOWN-URI ÎN CASCADĂ
+    // 4. ICONIȚE PRODUSE SVG
+    // =========================================================================
+    function getThumbHtml(product, type, filterBrand) {
+      if (!product.inStock) {
+        return `<div class="w-10 h-10 rounded-lg bg-[#1d2028] border border-dm-border flex items-center justify-center shrink-0 text-xs font-black text-dm-muted">R</div>`;
+      }
+      if (type === 'oil') {
+        return `
+          <div class="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0 p-1 shadow-sm">
+            <svg viewBox="0 0 40 40" class="w-full h-full"><rect x="15" y="3" width="10" height="4" rx="1" fill="#15171c"/><path d="M12 8h16l3 6v20a3 3 0 01-3 3H12a3 3 0 01-3-3V14l3-6z" fill="#D4AF37" stroke="#9A7B1C" stroke-width="1.2"/><rect x="12" y="16" width="16" height="12" rx="1.5" fill="#15171c"/><rect x="13.5" y="18" width="13" height="3.5" rx="0.8" fill="#FFE100"/></svg>
+          </div>`;
+      }
+      if (type === 'coolant') {
+        return `
+          <div class="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0 p-1 shadow-sm">
+            <svg viewBox="0 0 40 40" class="w-full h-full"><rect x="16" y="3" width="8" height="4" rx="1" fill="#db2777"/><path d="M13 8h14l2 5v21a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 0111 34V13l2-5z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/><path d="M11.6 22h16.8v11.5a2 2 0 01-2 2h-12.8a2 2 0 01-2-2V22z" fill="#ec4899" opacity="0.85"/></svg>
+          </div>`;
+      }
+      if (filterBrand === 'MANN') {
+        return `<div class="w-10 h-10 rounded-lg bg-[#FFE100] border-2 border-[#15803d] flex flex-col items-center justify-center shrink-0 leading-none shadow-sm"><span class="text-[8px] font-black text-[#15803d]">MANN</span><span class="text-[7px] font-bold text-[#15803d]">FILTER</span></div>`;
+      }
+      return `<div class="w-10 h-10 rounded-lg bg-white border-2 border-[#1d4ed8] flex flex-col items-center justify-center shrink-0 leading-none shadow-sm"><span class="text-[8px] font-black text-[#1d4ed8]">MAHLE</span><span class="w-5 h-0.5 bg-[#ea580c] mt-0.5 rounded"></span></div>`;
+    }
+
+    // =========================================================================
+    // 5. DROPDOWNS & QUICK SEARCH AUTOCOMPLETE
     // =========================================================================
     function initDropdowns() {
       const brands = [...new Set(VEHICLES_DB.map(v => v.brand))].sort();
-      selectBrand.innerHTML = '<option value="">Alege marca...</option>';
+      selectBrand.innerHTML = '<option value="">1. Alege marca...</option>';
       brands.forEach(b => {
         const opt = document.createElement('option');
         opt.value = b;
@@ -1256,7 +1515,7 @@
 
     function populateModels(brand) {
       const models = [...new Set(VEHICLES_DB.filter(v => v.brand === brand).map(v => v.model))];
-      selectModel.innerHTML = '<option value="">Alege modelul...</option>';
+      selectModel.innerHTML = '<option value="">2. Alege modelul...</option>';
       models.forEach(m => {
         const opt = document.createElement('option');
         opt.value = m;
@@ -1268,7 +1527,7 @@
 
     function populateEngines(brand, model) {
       const engines = VEHICLES_DB.filter(v => v.brand === brand && v.model === model);
-      selectEngine.innerHTML = '<option value="">Alege motorizarea...</option>';
+      selectEngine.innerHTML = '<option value="">3. Alege motorizarea...</option>';
       engines.forEach(e => {
         const opt = document.createElement('option');
         opt.value = e.slug;
@@ -1281,7 +1540,7 @@
     function populateCodes(vehicle) {
       selectCode.innerHTML = '';
       if (!vehicle) {
-        selectCode.innerHTML = '<option value="">Cod motor...</option>';
+        selectCode.innerHTML = '<option value="">4. Cod motor...</option>';
         selectCode.disabled = true;
         return;
       }
@@ -1297,35 +1556,26 @@
     selectBrand.addEventListener('change', () => {
       const b = selectBrand.value;
       populateModels(b);
-      selectEngine.innerHTML = '<option value="">Alege motorizarea...</option>';
+      selectEngine.innerHTML = '<option value="">3. Alege motorizarea...</option>';
       selectEngine.disabled = true;
       populateCodes(null);
-      if (b) {
-        const firstModel = selectModel.options[1]?.value;
-        if (firstModel) {
-          selectModel.value = firstModel;
-          selectModel.dispatchEvent(new Event('change'));
-        }
+      if (b && selectModel.options[1]) {
+        selectModel.value = selectModel.options[1].value;
+        selectModel.dispatchEvent(new Event('change'));
       }
     });
 
     selectModel.addEventListener('change', () => {
-      const b = selectBrand.value;
-      const m = selectModel.value;
-      populateEngines(b, m);
+      populateEngines(selectBrand.value, selectModel.value);
       populateCodes(null);
-      if (m) {
-        const firstSlug = selectEngine.options[1]?.value;
-        if (firstSlug) {
-          selectEngine.value = firstSlug;
-          selectEngine.dispatchEvent(new Event('change'));
-        }
+      if (selectModel.value && selectEngine.options[1]) {
+        selectEngine.value = selectEngine.options[1].value;
+        selectEngine.dispatchEvent(new Event('change'));
       }
     });
 
     selectEngine.addEventListener('change', () => {
-      const slug = selectEngine.value;
-      const v = VEHICLES_DB.find(item => item.slug === slug);
+      const v = VEHICLES_DB.find(x => x.slug === selectEngine.value);
       if (v) {
         populateCodes(v);
         renderVehicle(v, v.codes[0], true);
@@ -1338,57 +1588,141 @@
       }
     });
 
-    function loadVehicleBySlug(slug, preferredCode) {
-      const v = VEHICLES_DB.find(item => item.slug === slug);
-      if (!v) return;
+    quickSearchInput.addEventListener('input', () => {
+      const q = quickSearchInput.value.trim().toLowerCase();
+      clearSearchBtn.classList.toggle('hidden', q.length === 0);
+      if (q.length < 2) {
+        searchResultsBox.classList.add('hidden');
+        return;
+      }
+      const matches = VEHICLES_DB.filter(v =>
+        v.title.toLowerCase().includes(q) ||
+        v.model.toLowerCase().includes(q) ||
+        v.brand.toLowerCase().includes(q) ||
+        v.codes.some(c => c.toLowerCase().includes(q))
+      );
 
+      if (matches.length === 0) {
+        searchResultsBox.innerHTML = `<div class="p-3 text-xs text-dm-muted">Nu am găsit „${escapeHtml(q)}”. Încearcă BWA, CRLB, N47, K9K, CZEA sau OM651.</div>`;
+      } else {
+        searchResultsBox.innerHTML = matches.map(v => `
+          <button type="button" onclick="selectFromSearch('${v.slug}')"
+                  class="w-full text-left px-3.5 py-2.5 hover:bg-dm-row transition flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-white">${v.title}</div>
+              <div class="text-[11px] text-dm-muted">${v.model} &middot; Cod: ${v.codes.join(', ')}</div>
+            </div>
+            <span class="text-[10px] font-extrabold text-dm-yellow shrink-0">Încarcă →</span>
+          </button>`).join('');
+      }
+      searchResultsBox.classList.remove('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!quickSearchInput.contains(e.target) && !searchResultsBox.contains(e.target)) {
+        searchResultsBox.classList.add('hidden');
+      }
+    });
+
+    function selectFromSearch(slug) {
+      loadVehicleBySlug(slug);
+      clearQuickSearch();
+    }
+
+    function clearQuickSearch() {
+      quickSearchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      searchResultsBox.classList.add('hidden');
+    }
+
+    function loadVehicleBySlug(slug, preferredCode) {
+      const v = VEHICLES_DB.find(x => x.slug === slug);
+      if (!v) return;
       selectBrand.value = v.brand;
       populateModels(v.brand);
       selectModel.value = v.model;
       populateEngines(v.brand, v.model);
       selectEngine.value = v.slug;
       populateCodes(v);
-
-      const codeToUse = (preferredCode && v.codes.includes(preferredCode)) ? preferredCode : v.codes[0];
-      selectCode.value = codeToUse;
-      renderVehicle(v, codeToUse, true);
+      const code = (preferredCode && v.codes.includes(preferredCode)) ? preferredCode : v.codes[0];
+      selectCode.value = code;
+      renderVehicle(v, code, true);
     }
 
     // =========================================================================
-    // 6. RANDARE PRODUSE & CARDURI
+    // 6. RANDARE PRODUSE CU CONTROL INLINE COȘ
     // =========================================================================
-    function buildProductRow(product, category, filterBrand) {
-      const thumb = getProductThumbHtml(product, category, filterBrand);
-      const subtext = product.inStock ? 'În magazinul dmauto.ro' : 'La comandă';
+    function getCartItem(sku) {
+      return cart.find(i => i.sku === sku);
+    }
 
-      let actionBtn = '';
-      if (product.inStock) {
-        const storeUrl = `https://www.dmauto.ro/cautare?q=${encodeURIComponent(product.name)}`;
-        actionBtn = `
-          <a href="${storeUrl}" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center justify-center bg-dm-yellow hover:bg-dm-yellowHover text-dm-bg font-extrabold text-xs px-4 py-2 rounded-full transition shrink-0 whitespace-nowrap">
-            Vezi produsul
-          </a>`;
-      } else {
+    function buildProductRow(product, type, filterBrand) {
+      const thumb = getThumbHtml(product, type, filterBrand);
+      const storeUrl = `https://www.dmauto.ro/cautare?q=${encodeURIComponent(product.name)}`;
+
+      if (!product.inStock) {
         const waMsg = `Bună ziua DM Auto! Doresc ofertă și disponibilitate pentru ${product.name} (${currentVehicle.title}, cod motor ${currentCode}).`;
         const waUrl = `https://wa.me/40758430905?text=${encodeURIComponent(waMsg)}`;
-        actionBtn = `
-          <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center justify-center bg-transparent hover:bg-dm-cardInner text-gray-300 hover:text-white border border-dm-border hover:border-dm-borderHover font-semibold text-xs px-3.5 py-2 rounded-full transition shrink-0 whitespace-nowrap">
-            Întreabă pe WhatsApp
-          </a>`;
+        return `
+          <div class="bg-dm-row/60 border border-dm-border/70 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              ${thumb}
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-gray-200 leading-snug break-words">${product.name}</div>
+                <div class="text-[11px] text-dm-muted mt-0.5">La comandă</div>
+              </div>
+            </div>
+            <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center bg-transparent hover:bg-dm-border text-gray-300 hover:text-white border border-dm-borderHover font-semibold text-[11px] sm:text-xs px-3 py-1.5 rounded-full transition shrink-0 whitespace-nowrap">
+              Întreabă pe WhatsApp
+            </a>
+          </div>`;
+      }
+
+      const existing = getCartItem(product.sku);
+      const subText = type === 'filter'
+        ? `${product.price} lei · Disponibil`
+        : `În stoc DM Auto · ${product.price} lei`;
+
+      const safeData = encodeURIComponent(JSON.stringify({
+        sku: product.sku,
+        name: product.name,
+        price: product.price,
+        cat: product.cat
+      }));
+
+      let actionControl = '';
+      if (existing) {
+        actionControl = `
+          <div class="inline-flex items-center bg-dm-yellow/15 border border-dm-yellow rounded-full p-0.5 shrink-0">
+            <button type="button" onclick="changeCartQty('${product.sku}', -1)"
+                    class="w-7 h-7 rounded-full bg-dm-bg hover:bg-dm-yellow hover:text-dm-darkText text-white font-black text-sm flex items-center justify-center transition">−</button>
+            <span class="px-2.5 text-xs font-black text-dm-yellow min-w-[24px] text-center">${existing.qty}</span>
+            <button type="button" onclick="changeCartQty('${product.sku}', 1)"
+                    class="w-7 h-7 rounded-full bg-dm-yellow hover:bg-dm-yellowHover text-dm-darkText font-black text-sm flex items-center justify-center transition">+</button>
+          </div>`;
+      } else {
+        actionControl = `
+          <button type="button" onclick="addProductFromBtn('${safeData}')"
+                  class="inline-flex items-center justify-center bg-dm-yellow hover:bg-dm-yellowHover text-dm-darkText font-extrabold text-[11px] sm:text-xs px-3.5 py-2 rounded-full transition shrink-0 whitespace-nowrap active:scale-95 shadow-sm">
+            + Adaugă în coș
+          </button>`;
       }
 
       return `
-        <div class="py-3 flex items-center justify-between gap-3">
+        <div class="bg-dm-row border ${existing ? 'border-dm-yellow/60' : 'border-dm-border'} rounded-xl px-3 py-2.5 flex items-center justify-between gap-2.5 transition">
           <div class="flex items-center gap-3 min-w-0">
             ${thumb}
             <div class="min-w-0">
-              <div class="text-sm font-bold text-white leading-snug break-words">${product.name}</div>
-              <div class="text-xs text-dm-muted mt-0.5">${subtext}</div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs sm:text-sm font-bold text-white leading-snug break-words">${product.name}</span>
+                <a href="${storeUrl}" target="_blank" rel="noopener noreferrer" title="Caută pe dmauto.ro"
+                   class="text-dm-muted hover:text-dm-yellow text-xs shrink-0 transition">↗</a>
+              </div>
+              <div class="text-[11px] font-semibold ${existing ? 'text-dm-yellow' : 'text-dm-muted'} mt-0.5">${subText}</div>
             </div>
           </div>
-          ${actionBtn}
+          ${actionControl}
         </div>`;
     }
 
@@ -1396,12 +1730,11 @@
       currentVehicle = v;
       currentCode = activeCode || v.codes[0];
 
-      // Vehicle Header
       document.getElementById('vehTitle').textContent = v.title;
-      document.getElementById('vehSubtitle').textContent =
-        `${v.model} · motor ${currentCode} · ${v.years}`;
+      document.getElementById('vehSubtitle').textContent = `${v.model} · motor ${currentCode} · ${v.years}`;
+      document.getElementById('cartActiveVehicle').textContent = `${v.title} · Cod ${currentCode}`;
 
-      // Motor Card
+      // Motor
       document.getElementById('motorCodes').textContent = `Cod: ${v.codes.join(', ')}`;
       document.getElementById('motorQty').textContent = v.motor.qty;
       document.getElementById('motorNormalInterval').textContent = v.motor.normal.interval;
@@ -1444,13 +1777,12 @@
         cardAuto.classList.add('hidden');
       }
 
-      // Frână și ambreiaj
+      // Frână & Antigel
       document.getElementById('brakeQty').textContent = v.brake.qty;
       document.getElementById('brakeInterval').textContent = v.brake.interval;
       document.getElementById('brakeList').innerHTML =
         v.brake.products.map(p => buildProductRow(p, 'oil')).join('');
 
-      // Antigel
       document.getElementById('coolantQty').textContent = v.coolant.qty;
       document.getElementById('coolantInterval').textContent = v.coolant.interval;
       document.getElementById('coolantList').innerHTML =
@@ -1459,17 +1791,11 @@
       // Filtre
       renderFiltersSection();
 
-      // URL Hash Routing (#marca/model/cod)
+      // URL Hash
       if (updateHash) {
-        const slugify = str => str.toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/(^-|-$)/g, '');
+        const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
         const newHash = `#${slugify(v.brand)}/${slugify(v.model)}/${encodeURIComponent(currentCode)}`;
-        try {
-          history.replaceState(null, '', newHash);
-        } catch (e) {
-          window.location.hash = newHash;
-        }
+        try { history.replaceState(null, '', newHash); } catch (e) { window.location.hash = newHash; }
       }
     }
 
@@ -1477,15 +1803,13 @@
       currentFilterBrand = brand;
       const btnMann = document.getElementById('toggleMann');
       const btnMahle = document.getElementById('toggleMahle');
-
       if (brand === 'MANN') {
-        btnMann.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold transition bg-dm-yellow text-dm-bg';
-        btnMahle.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold transition text-dm-muted hover:text-white';
+        btnMann.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold transition bg-dm-yellow text-dm-darkText';
+        btnMahle.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold transition text-dm-muted hover:text-white';
       } else {
-        btnMahle.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold transition bg-dm-yellow text-dm-bg';
-        btnMann.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold transition text-dm-muted hover:text-white';
+        btnMahle.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold transition bg-dm-yellow text-dm-darkText';
+        btnMann.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold transition text-dm-muted hover:text-white';
       }
-
       renderFiltersSection();
     }
 
@@ -1493,45 +1817,441 @@
       if (!currentVehicle) return;
       document.getElementById('filtersCardTitle').textContent =
         currentFilterBrand === 'MANN' ? 'Filtre MANN-FILTER' : 'Filtre MAHLE';
-
       const groups = currentVehicle.filters[currentFilterBrand] || [];
       document.getElementById('filtersContainer').innerHTML = groups.map(g => `
         <div>
           <div class="text-[11px] font-bold uppercase tracking-[0.11em] text-dm-muted mb-2">${g.group}</div>
-          <div class="divide-y divide-dm-border/60">
+          <div class="space-y-2">
             ${g.items.map(item => buildProductRow(item, 'filter', currentFilterBrand)).join('')}
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
     // =========================================================================
-    // 7. WHATSAPP SERVICE, COPY LINK & HASH PARSING
+    // 7. LOGICA COȘULUI DE PACHET (VARIANTA 2)
+    // =========================================================================
+    function addProductFromBtn(encodedData) {
+      const p = JSON.parse(decodeURIComponent(encodedData));
+      addToCart(p);
+      showToast(`Adăugat în coș: ${p.name}`);
+    }
+
+    function addToCart(product) {
+      const existing = cart.find(i => i.sku === product.sku);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ sku: product.sku, name: product.name, price: product.price, cat: product.cat, qty: 1 });
+      }
+      syncCartUI();
+    }
+
+    function changeCartQty(sku, delta) {
+      const idx = cart.findIndex(i => i.sku === sku);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      syncCartUI();
+    }
+
+    function removeCartItem(sku) {
+      cart = cart.filter(i => i.sku !== sku);
+      syncCartUI();
+    }
+
+    function clearCart() {
+      cart = [];
+      syncCartUI();
+      showToast('Coșul a fost golit.');
+    }
+
+    function addRecommendedPackageToCart() {
+      if (!currentVehicle) return;
+      let addedCount = 0;
+
+      // 1. Ulei motor principal (primul din stoc la NORMAL)
+      const primaryOil = currentVehicle.motor.normal.products.find(p => p.inStock);
+      if (primaryOil) {
+        addToCart(primaryOil);
+        addedCount++;
+      }
+
+      // 2. Primul filtru disponibil din fiecare grupă a brandului selectat
+      const groups = currentVehicle.filters[currentFilterBrand] || [];
+      groups.forEach(g => {
+        const firstFilter = g.items.find(i => i.inStock);
+        if (firstFilter) {
+          addToCart(firstFilter);
+          addedCount++;
+        }
+      });
+
+      showToast(`⚡ Pachet complet (${addedCount} produse ${currentFilterBrand}) adăugat în coș!`);
+    }
+
+    function getCartTotals() {
+      const count = cart.reduce((acc, i) => acc + i.qty, 0);
+      const total = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+      return { count, total };
+    }
+
+    function syncCartUI() {
+      saveCartToStorage();
+      const { count, total } = getCartTotals();
+
+      // Header Cart Button
+      document.getElementById('headerCartText').textContent =
+        count > 0 ? `Coș (${count}) · ${total} lei` : 'Coș (0)';
+
+      // Mobile Sticky Cart Bar + Shift WhatsApp AI button cleanly above it
+      const mobileBar = document.getElementById('mobileCartBar');
+      const waContainer = document.getElementById('waWidgetContainer');
+      if (count > 0) {
+        mobileBar.classList.remove('hidden');
+        document.getElementById('mobileCartSummary').textContent = `🛒 ${count} ${count === 1 ? 'produs' : 'produse'} în coș`;
+        document.getElementById('mobileCartSub').textContent = `Total: ${total} lei`;
+        waContainer.classList.add('bottom-20', 'md:bottom-5');
+        waContainer.classList.remove('bottom-5');
+      } else {
+        mobileBar.classList.add('hidden');
+        waContainer.classList.remove('bottom-20', 'md:bottom-5');
+        waContainer.classList.add('bottom-5');
+      }
+
+      // Free Shipping Progress Bar
+      const pct = Math.min(100, Math.round((total / FREE_SHIPPING_THRESHOLD) * 100));
+      const bar = document.getElementById('shippingProgress');
+      const msg = document.getElementById('shippingMsg');
+      bar.style.width = `${pct}%`;
+      if (total >= FREE_SHIPPING_THRESHOLD) {
+        bar.className = 'h-full bg-dm-wa transition-all duration-300 rounded-full';
+        msg.innerHTML = `<span class="text-dm-wa font-bold">✓ Felicitări! Ai livrare gratuită Fan Courier!</span>`;
+      } else {
+        bar.className = 'h-full bg-dm-yellow transition-all duration-300 rounded-full';
+        const diff = FREE_SHIPPING_THRESHOLD - total;
+        msg.innerHTML = `Livrare gratuită peste 599 lei · Mai adaugă <strong class="text-dm-yellow">${diff} lei</strong>`;
+      }
+
+      // Cart Drawer Content
+      const emptyState = document.getElementById('cartEmptyState');
+      const itemsList = document.getElementById('cartItemsList');
+      const orderForm = document.getElementById('cartOrderForm');
+      const footer = document.getElementById('cartFooter');
+
+      if (count === 0) {
+        emptyState.classList.remove('hidden');
+        itemsList.innerHTML = '';
+        orderForm.classList.add('hidden');
+        footer.classList.add('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        orderForm.classList.remove('hidden');
+        footer.classList.remove('hidden');
+        document.getElementById('cartTotalDisplay').textContent = `${total} lei`;
+
+        itemsList.innerHTML = cart.map(item => `
+          <div class="bg-dm-row border border-dm-border rounded-xl p-3 flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-dm-yellow bg-dm-yellow/10 px-2 py-0.5 rounded mb-1">${item.cat}</span>
+                <div class="text-xs font-bold text-white leading-snug">${item.name}</div>
+              </div>
+              <button type="button" onclick="removeCartItem('${item.sku}')" title="Șterge"
+                      class="text-dm-muted hover:text-red-400 text-sm px-1 transition shrink-0">🗑️</button>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-dm-border/60">
+              <span class="text-[11px] text-dm-muted">${item.price} lei / buc</span>
+              <div class="flex items-center gap-3">
+                <div class="inline-flex items-center bg-dm-bg border border-dm-border rounded-full p-0.5">
+                  <button type="button" onclick="changeCartQty('${item.sku}', -1)" class="w-6 h-6 rounded-full hover:bg-dm-border text-white font-bold text-xs flex items-center justify-center">−</button>
+                  <span class="px-2 text-xs font-extrabold text-white">${item.qty}</span>
+                  <button type="button" onclick="changeCartQty('${item.sku}', 1)" class="w-6 h-6 rounded-full hover:bg-dm-yellow hover:text-dm-darkText text-white font-bold text-xs flex items-center justify-center">+</button>
+                </div>
+                <span class="text-xs font-black text-dm-yellow min-w-[54px] text-right">${item.price * item.qty} lei</span>
+              </div>
+            </div>
+          </div>`).join('');
+      }
+
+      // Refresh vehicle rows so inline [-] [qty] [+] stay synced
+      if (currentVehicle) {
+        renderVehicle(currentVehicle, currentCode, false);
+      }
+    }
+
+    function openCartDrawer() {
+      document.getElementById('cartBackdrop').classList.remove('hidden');
+      document.getElementById('cartDrawer').classList.remove('translate-x-full');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCartDrawer() {
+      document.getElementById('cartBackdrop').classList.add('hidden');
+      document.getElementById('cartDrawer').classList.add('translate-x-full');
+      document.body.style.overflow = '';
+    }
+
+    // VIN input live uppercase & counter
+    const orderVinInput = document.getElementById('orderVin');
+    orderVinInput.addEventListener('input', () => {
+      orderVinInput.value = orderVinInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const len = orderVinInput.value.length;
+      const counter = document.getElementById('vinCounter');
+      counter.textContent = `${len}/17`;
+      counter.className = len === 17 ? 'text-[11px] font-extrabold text-dm-wa' : 'text-[11px] font-bold text-dm-muted';
+    });
+
+    function buildOrderMessage() {
+      const { total } = getCartTotals();
+      const name = document.getElementById('orderName').value.trim() || '(nespecificat)';
+      const phone = document.getElementById('orderPhone').value.trim() || '(nespecificat)';
+      const address = document.getElementById('orderAddress').value.trim() || '(nespecificat)';
+      const vin = orderVinInput.value.trim() || '(necompletat)';
+      const deliveryEl = document.querySelector('input[name="deliveryMethod"]:checked');
+      const delivery = deliveryEl ? deliveryEl.value : 'Livrare curier';
+      const wantService = document.getElementById('orderServiceCheck').checked;
+
+      const lines = [
+        'Bună ziua DM Auto! Doresc să plasez următoarea comandă din Configurator:',
+        '',
+        `🚗 Auto: ${currentVehicle ? currentVehicle.title : '-'} (${currentVehicle ? currentVehicle.model : ''})`,
+        `🔧 Cod motor: ${currentCode || '-'}`,
+        `🔎 Serie șasiu (VIN): ${vin}`,
+        '',
+        '🛒 PRODUSE SELECTATE:'
+      ];
+
+      cart.forEach((item, idx) => {
+        lines.push(`${idx + 1}. ${item.name} — ${item.qty} buc × ${item.price} lei = ${item.qty * item.price} lei`);
+      });
+
+      lines.push('');
+      lines.push(`💰 TOTAL ESTIMAT (TVA inclus): ${total} lei${total >= FREE_SHIPPING_THRESHOLD ? ' (Livrare GRATUITĂ)' : ''}`);
+      lines.push('');
+      lines.push('📋 DATE CLIENT & LIVRARE:');
+      lines.push(`• Nume: ${name}`);
+      lines.push(`• Telefon: ${phone}`);
+      lines.push(`• Adresă: ${address}`);
+      lines.push(`• Metodă: ${delivery}`);
+      if (wantService) {
+        lines.push('• SERVICE: Da, doresc și ofertă cu manoperă în service DM Auto Sebeș!');
+      }
+
+      return lines.join('\n');
+    }
+
+    function checkoutWhatsApp() {
+      if (cart.length === 0) return;
+      const msg = buildOrderMessage();
+      window.open(`https://wa.me/40758430905?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function checkoutEmail() {
+      if (cart.length === 0) return;
+      const subject = `Comandă Configurator DM Auto — ${currentVehicle ? currentVehicle.title : 'Pachet Revizie'}`;
+      const body = buildOrderMessage();
+      window.location.href = `mailto:office@dmauto.ro?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+
+    // =========================================================================
+    // 8. WHATSAPP AI ASSISTANT WIDGET (CONTEXT-AWARE: AUTO + COȘ + VIN)
+    // =========================================================================
+    function toggleWaChat() {
+      const win = document.getElementById('waChatWindow');
+      const isHidden = win.classList.contains('hidden');
+      win.classList.toggle('hidden');
+      if (isHidden && !waInitialized) {
+        waInitialized = true;
+        appendWaMsg(
+          `Salut! 👋 Sunt **Asistentul AI DM Auto**.\n\nVăd că te uiți la **${currentVehicle ? currentVehicle.title : 'configurator'}**. Îți pot spune cantitatea de ulei, pot căuta alt model, îți pot verifica seria **VIN** sau produsele din coș. Cu ce te ajut?`,
+          'in'
+        );
+      }
+      if (isHidden) {
+        setTimeout(() => document.getElementById('waInput').focus(), 100);
+      }
+    }
+
+    function getCurrentTimeStr() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 5);
+    }
+
+    function appendWaMsg(text, dir, actionHtml = '') {
+      const box = document.getElementById('waMessages');
+      const formatted = escapeHtml(text)
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>')
+        .replace(/\n/g, '<br/>');
+
+      const bubbleClass = dir === 'out'
+        ? 'ml-auto bg-dm-waBubbleOut text-white rounded-2xl rounded-tr-sm'
+        : 'mr-auto bg-dm-waBubbleIn text-gray-100 rounded-2xl rounded-tl-sm';
+
+      const ticks = dir === 'out' ? ' <span class="text-[#53bdeb] ml-1">✓✓</span>' : '';
+
+      const div = document.createElement('div');
+      div.className = `max-w-[88%] px-3 py-2 shadow ${bubbleClass}`;
+      div.innerHTML = `
+        <div>${formatted}</div>
+        ${actionHtml ? `<div class="mt-2">${actionHtml}</div>` : ''}
+        <div class="text-[10px] text-gray-400 text-right mt-1">${getCurrentTimeStr()}${ticks}</div>
+      `;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendWaQuick(text) {
+      document.getElementById('waInput').value = text;
+      handleWaSubmit(new Event('submit'));
+    }
+
+    function handleWaSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('waInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      appendWaMsg(text, 'out');
+
+      setTimeout(() => respondWaAI(text), 350);
+    }
+
+    function respondWaAI(rawText) {
+      const q = rawText.toLowerCase();
+
+      // 1. Detectare VIN (17 caractere alfanumerice fără I, O, Q)
+      const vinMatch = rawText.toUpperCase().match(/\b[A-HJ-NPR-Z0-9]{17}\b/);
+      if (vinMatch) {
+        const vin = vinMatch[0];
+        orderVinInput.value = vin;
+        orderVinInput.dispatchEvent(new Event('input'));
+        const waUrl = `https://wa.me/40758430905?text=${encodeURIComponent(`Bună ziua DM Auto! Vă rog verificare compatibilitate ulei Ravenol și filtre pe seria VIN: ${vin}`)}`;
+        appendWaMsg(
+          `Am recunoscut seria de șasiu **${vin}** (17 caractere valide) și am completat-o automat și în formularul tău din coș! ✅\n\nApasă mai jos ca să o verificăm instant în Partslink24 pe WhatsApp:`,
+          'in',
+          `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-block bg-dm-wa text-dm-darkText font-extrabold text-[11px] px-3 py-1.5 rounded-full">📲 Verifică VIN pe WhatsApp (0758 430 905)</a>`
+        );
+        return;
+      }
+
+      // 2. Întrebare despre coș
+      if (q.includes('coș') || q.includes('cos') || q.includes('pachet')) {
+        const { count, total } = getCartTotals();
+        if (count === 0) {
+          appendWaMsg(
+            `Momentan coșul tău este gol. Vrei să adaug automat pachetul recomandat (${currentFilterBrand} + RAVENOL) pentru **${currentVehicle.title}**?`,
+            'in',
+            `<button type="button" onclick="addRecommendedPackageToCart(); openCartDrawer();" class="bg-dm-yellow text-dm-darkText font-extrabold text-[11px] px-3 py-1.5 rounded-full">⚡ Adaugă tot pachetul &amp; Vezi coșul</button>`
+          );
+        } else {
+          const list = cart.map(i => `• ${i.qty}× ${i.name} (${i.qty * i.price} lei)`).join('\n');
+          appendWaMsg(
+            `Ai **${count} produse** în coș (Total: **${total} lei**):\n${list}`,
+            'in',
+            `<button type="button" onclick="openCartDrawer()" class="bg-dm-yellow text-dm-darkText font-extrabold text-[11px] px-3 py-1.5 rounded-full">🛒 Deschide coșul</button>`
+          );
+        }
+        return;
+      }
+
+      // 3. Întrebare despre cantitate ulei
+      if (q.includes('ulei') || q.includes('litri') || q.includes('cât') || q.includes('cat')) {
+        const oil = currentVehicle.motor.normal.products[0];
+        appendWaMsg(
+          `Pentru **${currentVehicle.title}** (cod **${currentCode}**):\n• Cantitate motor: **${currentVehicle.motor.qty} litri**\n• Recomandare principală: **${oil.name}** (${oil.price} lei)\n• Interval: ${currentVehicle.motor.normal.interval}`,
+          'in'
+        );
+        return;
+      }
+
+      // 4. Schimb dinamic cutie
+      if (q.includes('dinamic') || q.includes('cutie') || q.includes('dsg') || q.includes('zf') || q.includes('atf')) {
+        const autoInfo = currentVehicle.auto
+          ? `Pentru cutia **${currentVehicle.auto.code}** capacitatea este **${currentVehicle.auto.qty} litri** (${currentVehicle.auto.interval}).`
+          : `Facem schimburi dinamice profesionale pentru cutii DSG, S-Tronic, ZF 8HP, 7G/9G-Tronic cu aparat dedicat.`;
+        appendWaMsg(
+          `🔧 **Schimb dinamic cutie automată la DM Auto Sebeș**\n${autoInfo}\n\nTrimite-ne seria VIN pe WhatsApp pentru oferta exactă (ulei RAVENOL + filtru + manoperă).`,
+          'in',
+          `<button type="button" onclick="openServiceWhatsApp()" class="bg-dm-wa text-dm-darkText font-extrabold text-[11px] px-3 py-1.5 rounded-full">📲 Cere ofertă schimb dinamic</button>`
+        );
+        return;
+      }
+
+      // 5. Programare service Sebeș
+      if (q.includes('sebes') || q.includes('sebeș') || q.includes('service') || q.includes('programare')) {
+        appendWaMsg(
+          `📍 **DM Auto Garage Sebeș**\nStr. Călărași Nr. 69A, Sebeș, Jud. Alba\n📞 Tel / WhatsApp: **0758 430 905**\n\nTe putem programa rapid pentru revizie completă sau schimb dinamic cutie!`,
+          'in',
+          `<button type="button" onclick="openServiceWhatsApp()" class="bg-dm-wa text-dm-darkText font-extrabold text-[11px] px-3 py-1.5 rounded-full">📲 Programează pe WhatsApp</button>`
+        );
+        return;
+      }
+
+      // 6. Verifică VIN (fără VIN introdus încă)
+      if (q.includes('vin') || q.includes('sasiu') || q.includes('șasiu')) {
+        appendWaMsg(
+          `Scrie-mi aici seria de șasiu (**17 caractere**, ex: WVWZZZ3CZ7P012345) — o validez pe loc, o salvez în coșul tău și îți dau link direct către colegii noștri pe WhatsApp!`,
+          'in'
+        );
+        return;
+      }
+
+      // 7. Căutare mașină / cod motor din chat
+      const foundVeh = VEHICLES_DB.find(v =>
+        q.includes(v.brand.toLowerCase()) && (q.includes(v.model.split(' ')[0].toLowerCase()) || v.codes.some(c => q.includes(c.toLowerCase())))
+        || v.codes.some(c => c.length >= 3 && q.includes(c.toLowerCase()))
+        || (q.includes('bmw') && v.brand === 'BMW')
+        || (q.includes('dacia') && v.brand === 'Dacia')
+        || (q.includes('mercedes') && v.brand === 'Mercedes-Benz')
+        || (q.includes('golf') && v.model.toLowerCase().includes('golf'))
+        || (q.includes('passat') && v.model.toLowerCase().includes('passat'))
+        || (q.includes('octavia') && v.model.toLowerCase().includes('octavia'))
+        || (q.includes('audi') && v.brand === 'Audi')
+        || (q.includes('ford') && v.brand === 'Ford')
+        || (q.includes('opel') && v.brand === 'Opel')
+        || (q.includes('renault') && v.brand === 'Renault')
+      );
+
+      if (foundVeh) {
+        appendWaMsg(
+          `Am găsit **${foundVeh.title}** (coduri: ${foundVeh.codes.join(', ')}, capacitate ulei: **${foundVeh.motor.qty}L**). Apasă mai jos ca să o încarc în configurator:`,
+          'in',
+          `<button type="button" onclick="loadVehicleBySlug('${foundVeh.slug}'); showToast('Încărcat: ${foundVeh.title}');" class="bg-dm-yellow text-dm-darkText font-extrabold text-[11px] px-3 py-1.5 rounded-full">🚗 Încarcă ${foundVeh.title}</button>`
+        );
+        return;
+      }
+
+      // 8. Fallback general
+      appendWaMsg(
+        `Îți pot răspunde la întrebări despre **cantitatea de ulei**, **filtre MANN/MAHLE**, **schimb dinamic cutie**, **programare în Sebeș**, sau poți scrie direct un model (ex: *BMW 320d*, *Dacia 1.5 dCi*) ori seria **VIN** (17 caractere).`,
+        'in'
+      );
+    }
+
+    // =========================================================================
+    // 9. UTILITARE & ROUTING INIȚIAL
     // =========================================================================
     function openServiceWhatsApp() {
-      if (!currentVehicle) return;
       const msg = [
-        'Bună ziua DM Auto! Doresc ofertă pentru pachetul complet de revizie / programare în Service DM Auto Garage (Sebeș):',
-        '',
-        `Auto: ${currentVehicle.title}`,
-        `Model: ${currentVehicle.model}`,
-        `Cod motor: ${currentCode}`,
-        `Preferință filtre: ${currentFilterBrand === 'MANN' ? 'MANN-FILTER' : 'MAHLE'}`,
-        'Serie șasiu (VIN): '
+        'Bună ziua DM Auto! Doresc ofertă / programare în Service DM Auto Garage (Sebeș):',
+        `🚗 Auto: ${currentVehicle ? currentVehicle.title : '-'} (${currentCode || '-'})`,
+        `🔎 Serie VIN: ${orderVinInput.value.trim() || ''}`
       ].join('\n');
       window.open(`https://wa.me/40758430905?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     }
 
     function copyShareLink() {
       try {
-        const tempInput = document.createElement('input');
-        tempInput.value = window.location.href;
-        document.body.appendChild(tempInput);
-        tempInput.select();
+        const tmp = document.createElement('input');
+        tmp.value = window.location.href;
+        document.body.appendChild(tmp);
+        tmp.select();
         document.execCommand('copy');
-        document.body.removeChild(tempInput);
-        showToast('Link copiat! Îl poți trimite direct pe WhatsApp.');
-      } catch (err) {
+        document.body.removeChild(tmp);
+        showToast('🔗 Link copiat! Îl poți trimite direct pe WhatsApp.');
+      } catch (e) {
         showToast('Nu s-a putut copia linkul automat.');
       }
     }
@@ -1541,7 +2261,11 @@
       el.textContent = text;
       el.classList.remove('hidden');
       clearTimeout(window._dmToastTimer);
-      window._dmToastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      window._dmToastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
     function parseInitialRoute() {
@@ -1550,336 +2274,22 @@
         const parts = hash.split('/');
         if (parts.length >= 3) {
           const codeFromHash = decodeURIComponent(parts[2]).toUpperCase();
-          const found = VEHICLES_DB.find(v =>
-            v.codes.some(c => c.toUpperCase() === codeFromHash)
-          );
+          const found = VEHICLES_DB.find(v => v.codes.some(c => c.toUpperCase() === codeFromHash));
           if (found) {
-            const matchedCode = found.codes.find(c => c.toUpperCase() === codeFromHash);
-            loadVehicleBySlug(found.slug, matchedCode);
+            const matched = found.codes.find(c => c.toUpperCase() === codeFromHash);
+            loadVehicleBySlug(found.slug, matched);
             return;
           }
         }
       }
-      // Implicit la încărcare: VW Passat B6 2.0 TFSI (BWA)
       loadVehicleBySlug('vw-passat-b6-bwa', 'BWA');
     }
 
-    // Pornire aplicație
+    // Boot
+    loadCartFromStorage();
     initDropdowns();
     parseInitialRoute();
-
-    // =========================================================================
-    // 8. AGENT AI DE WHATSAPP DM AUTO (OFFLINE, CONTEXT-AWARE)
-    // =========================================================================
-    let waAiInitialized = false;
-    let waAiDetectedVin = '';
-    let waAiLastUserMsg = '';
-
-    function getCurrentTimeStr() {
-      const now = new Date();
-      return now.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function toggleWaAiChat(open) {
-      const win = document.getElementById('waAiWindow');
-      const fab = document.getElementById('waAiFab');
-      if (open) {
-        win.classList.remove('hidden');
-        fab.classList.add('hidden');
-        if (!waAiInitialized) {
-          waAiInitialized = true;
-          sendWelcomeMessage();
-        }
-        setTimeout(() => {
-          const inp = document.getElementById('waAiInput');
-          if (inp) inp.focus();
-          scrollWaToBottom();
-        }, 120);
-      } else {
-        win.classList.add('hidden');
-        fab.classList.remove('hidden');
-      }
-    }
-
-    function resetWaAiChat() {
-      waAiDetectedVin = '';
-      waAiLastUserMsg = '';
-      document.getElementById('waAiMessages').innerHTML = '';
-      sendWelcomeMessage();
-    }
-
-    function scrollWaToBottom() {
-      const box = document.getElementById('waAiMessages');
-      if (box) box.scrollTop = box.scrollHeight;
-    }
-
-    function appendWaMessage(sender, htmlContent) {
-      const box = document.getElementById('waAiMessages');
-      const time = getCurrentTimeStr();
-      const wrap = document.createElement('div');
-
-      if (sender === 'user') {
-        wrap.className = 'flex justify-end';
-        wrap.innerHTML = `
-          <div class="max-w-[85%] bg-[#005c4b] text-[#e9edef] rounded-2xl rounded-tr-sm px-3 py-2 shadow-sm">
-            <div class="text-xs sm:text-[13px] leading-relaxed break-words">${htmlContent}</div>
-            <div class="mt-1 flex items-center justify-end gap-1 text-[10px] text-emerald-200/75">
-              <span>${time}</span>
-              <span class="text-[#53bdeb] font-bold">✓✓</span>
-            </div>
-          </div>`;
-      } else {
-        wrap.className = 'flex justify-start';
-        wrap.innerHTML = `
-          <div class="max-w-[88%] bg-[#202c33] text-[#e9edef] rounded-2xl rounded-tl-sm px-3 py-2 shadow-sm border border-[#2a3942]/60">
-            <div class="text-xs sm:text-[13px] leading-relaxed break-words space-y-1.5">${htmlContent}</div>
-            <div class="mt-1 flex items-center justify-end text-[10px] text-gray-400">
-              <span>${time}</span>
-            </div>
-          </div>`;
-      }
-
-      box.appendChild(wrap);
-      scrollWaToBottom();
-    }
-
-    function showTypingIndicator() {
-      const box = document.getElementById('waAiMessages');
-      const status = document.getElementById('waAiStatus');
-      if (status) status.textContent = 'scrie...';
-
-      const el = document.createElement('div');
-      el.id = 'waTypingRow';
-      el.className = 'flex justify-start';
-      el.innerHTML = `
-        <div class="bg-[#202c33] border border-[#2a3942]/60 rounded-2xl rounded-tl-sm px-3.5 py-2.5 flex items-center gap-1">
-          <span class="typing-dot w-1.5 h-1.5 bg-gray-400 rounded-full"></span>
-          <span class="typing-dot w-1.5 h-1.5 bg-gray-400 rounded-full"></span>
-          <span class="typing-dot w-1.5 h-1.5 bg-gray-400 rounded-full"></span>
-        </div>`;
-      box.appendChild(el);
-      scrollWaToBottom();
-    }
-
-    function removeTypingIndicator() {
-      const el = document.getElementById('waTypingRow');
-      if (el) el.remove();
-      const status = document.getElementById('waAiStatus');
-      if (status) status.textContent = 'Online · Răspunde instant';
-    }
-
-    function sendWelcomeMessage() {
-      const vehName = currentVehicle ? `${currentVehicle.title} (${currentCode})` : 'mașina ta';
-      const html = `
-        <div>Salut! 👋 Sunt <strong>Asistentul AI DM Auto</strong>.</div>
-        <div>Văd că ai selectat în configurator: <strong class="text-dm-yellow">${escapeHtml(vehName)}</strong>.</div>
-        <div>Îți pot spune rapid cantitatea de ulei <strong>RAVENOL</strong>, filtrele <strong>MANN / MAHLE</strong>, detalii despre schimbul dinamic la cutia automată sau putem verifica exact după seria <strong>VIN</strong>. Cu ce te ajut?</div>`;
-      appendWaMessage('ai', html);
-    }
-
-    function sendQuickChip(text) {
-      const inp = document.getElementById('waAiInput');
-      if (inp) inp.value = text;
-      handleWaAiSubmit(new Event('submit'));
-    }
-
-    function handleWaAiSubmit(e) {
-      e.preventDefault();
-      const inp = document.getElementById('waAiInput');
-      const text = (inp.value || '').trim();
-      if (!text) return;
-
-      inp.value = '';
-      waAiLastUserMsg = text;
-      appendWaMessage('user', escapeHtml(text));
-
-      showTypingIndicator();
-      const delay = 520 + Math.floor(Math.random() * 200);
-      setTimeout(() => {
-        removeTypingIndicator();
-        const replyHtml = generateAiReply(text);
-        appendWaMessage('ai', replyHtml);
-      }, delay);
-    }
-
-    function findVehicleInText(text) {
-      const q = text.toUpperCase();
-      // 1. Căutare directă după cod motor
-      for (const v of VEHICLES_DB) {
-        for (const c of v.codes) {
-          const cleanCode = c.toUpperCase();
-          if (cleanCode.length >= 3 && q.includes(cleanCode)) {
-            return { vehicle: v, code: c };
-          }
-          // Potrivire scurtă ex: N47, K9K, OM651
-          const shortCode = cleanCode.replace(/\s+/g, '').slice(0, 5);
-          if (shortCode.length >= 3 && q.replace(/\s+/g, '').includes(shortCode)) {
-            return { vehicle: v, code: c };
-          }
-        }
-      }
-      // 2. Căutare după cuvinte cheie model/marcă
-      const keywordsMap = [
-        { keys: ['B6', 'TFSI'], slug: 'vw-passat-b6-bwa' },
-        { keys: ['GOLF', '7'], slug: 'vw-golf-7-crlb' },
-        { keys: ['PASSAT', 'B8'], slug: 'vw-passat-b8-crlb' },
-        { keys: ['AUDI', 'A4'], slug: 'audi-a4-b8-caga' },
-        { keys: ['BMW', '320'], slug: 'bmw-f30-n47' },
-        { keys: ['OCTAVIA', 'SKODA'], slug: 'skoda-octavia3-czda' },
-        { keys: ['DUSTER', 'DACIA', 'LOGAN'], slug: 'dacia-duster2-k9k' },
-        { keys: ['MERCEDES', 'C220', 'W205'], slug: 'mb-w205-om651' }
-      ];
-      for (const entry of keywordsMap) {
-        if (entry.keys.every(k => q.includes(k)) || (entry.keys.length === 2 && q.includes(entry.keys[0]) && q.includes('TDI'))) {
-          const v = VEHICLES_DB.find(item => item.slug === entry.slug);
-          if (v) return { vehicle: v, code: v.codes[0] };
-        }
-      }
-      return null;
-    }
-
-    function buildVehicleSummaryHtml(v, code, showLoadBtn) {
-      const mainOil = v.motor.normal.products[0]?.name || 'RAVENOL';
-      const mannItems = (v.filters.MANN || []).flatMap(g => g.items.map(i => i.name.replace('MANN-FILTER ', ''))).slice(0, 4);
-      const mahleItems = (v.filters.MAHLE || []).flatMap(g => g.items.map(i => i.name.replace('MAHLE ', ''))).slice(0, 4);
-
-      const loadBtnHtml = showLoadBtn ? `
-        <button type="button" onclick="loadVehicleBySlug('${v.slug}', '${code}'); showToast('Mașina a fost încărcată în configurator!');"
-                class="mt-2 w-full bg-dm-yellow hover:bg-dm-yellowHover text-dm-bg font-extrabold text-xs py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
-          <span>⚡ Încarcă mașina în configurator</span>
-        </button>` : '';
-
-      return `
-        <div>Pentru <strong class="text-dm-yellow">${escapeHtml(v.title)}</strong> (cod motor <strong>${escapeHtml(code)}</strong>):</div>
-        <div>🛢️ <strong>Ulei motor:</strong> ${v.motor.qty} litri &mdash; recomandat <strong>${escapeHtml(mainOil)}</strong> (${v.motor.normal.interval}).</div>
-        <div>🧰 <strong>MANN-FILTER:</strong> ${escapeHtml(mannItems.join(', '))}</div>
-        <div>🧰 <strong>MAHLE:</strong> ${escapeHtml(mahleItems.join(', '))}</div>
-        ${v.auto ? `<div>⚙️ <strong>Cutie automată (${escapeHtml(v.auto.code)}):</strong> ${v.auto.qty} litri.</div>` : ''}
-        ${loadBtnHtml}`;
-    }
-
-    function generateAiReply(rawText) {
-      const text = rawText.trim();
-      const lower = text.toLowerCase();
-
-      // 1. DETECTARE SERIE ȘASIU VIN (17 caractere fără I, O, Q)
-      const vinMatch = text.toUpperCase().match(/\b[A-HJ-NPR-Z0-9]{17}\b/);
-      if (vinMatch) {
-        waAiDetectedVin = vinMatch[0];
-        const vehLabel = currentVehicle ? `${currentVehicle.title} (${currentCode})` : 'autovehiculul meu';
-        const waMsg = [
-          'Bună ziua DM Auto! Am discutat cu Asistentul AI și doresc verificare exactă în Partslink24:',
-          `Serie VIN: ${waAiDetectedVin}`,
-          `Auto selectat: ${vehLabel}`,
-          `Preferință filtre: ${currentFilterBrand === 'MANN' ? 'MANN-FILTER' : 'MAHLE'}`
-        ].join('\n');
-        const waUrl = `https://wa.me/40758430905?text=${encodeURIComponent(waMsg)}`;
-
-        return `
-          <div>✅ Am recepționat și validat seria VIN: <strong class="text-dm-yellow font-mono">${waAiDetectedVin}</strong> (17 caractere).</div>
-          <div>Pentru precizie 100% (variante exacte de filtre și tipul cutiei de viteze), colegii de la DM Auto verifică seria direct în <strong>Partslink24</strong> și îți confirmă oferta în câteva minute.</div>
-          <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
-             class="mt-2 w-full inline-flex items-center justify-center gap-1.5 bg-[#25D366] hover:bg-[#1ebe5d] text-[#0b141a] font-extrabold text-xs py-2.5 px-3 rounded-xl transition">
-            <span>📲 Continuă pe WhatsApp DM Auto (0758 430 905)</span>
-          </a>`;
-      }
-
-      // 2. DETECTARE ALT MODEL / COD MOTOR DIN BAZA DE DATE
-      const matched = findVehicleInText(text);
-      if (matched) {
-        const isDifferent = !currentVehicle || matched.vehicle.slug !== currentVehicle.slug;
-        return buildVehicleSummaryHtml(matched.vehicle, matched.code, isDifferent);
-      }
-
-      // 3. ÎNTREBARE DESPRE CANTITATE ULEI / FILTRE PENTRU MAȘINA SELECTATĂ
-      if (lower.includes('cat ulei') || lower.includes('cât ulei') || lower.includes('ce filtre') || lower.includes('ce intra') || lower.includes('ce intră')) {
-        if (currentVehicle) {
-          return buildVehicleSummaryHtml(currentVehicle, currentCode, false);
-        }
-      }
-
-      // 4. CERERE VERIFICARE VIN (fără seria scrisă încă)
-      if (lower.includes('vin') || lower.includes('sasiu') || lower.includes('șasiu')) {
-        return `
-          <div>🔍 Scrie-mi aici direct <strong>seria de șasiu (VIN - 17 caractere)</strong> din talon (ex: <code class="text-dm-yellow">WVWZZZ3CZ7P012345</code>).</div>
-          <div>O validez instant și îți pregătesc mesajul complet pentru verificarea în <strong>Partslink24</strong> cu colegii DM Auto.</div>`;
-      }
-
-      // 5. SCHIMB DINAMIC CUTIE AUTOMATĂ
-      if (lower.includes('dinamic') || lower.includes('cutie') || lower.includes('dsg') || lower.includes('zf') || lower.includes('automat')) {
-        const autoInfo = (currentVehicle && currentVehicle.auto)
-          ? `La <strong>${escapeHtml(currentVehicle.title)}</strong> (${escapeHtml(currentVehicle.auto.code)}) intră aprox. <strong>${currentVehicle.auto.qty} litri</strong> (${currentVehicle.auto.interval}).`
-          : 'La cutiile automate recomandăm schimbul la fiecare 60.000 km.';
-        return `
-          <div>⚙️ <strong>Schimb static vs. Schimb dinamic (flush):</strong></div>
-          <div>La schimbul static se înlocuiește doar 40–60% din ulei. Prin <strong>schimbul dinamic profesional</strong> efectuat în <strong>DM Auto Garage Sebeș</strong> se înlocuiește 100% din uleiul vechi (inclusiv din convertizor și radiator) folosind uleiuri <strong>RAVENOL</strong> dedicate.</div>
-          <div>${autoInfo}</div>
-          <div>Trimite-ne seria VIN și îți calculăm oferta completă cu manoperă!</div>`;
-      }
-
-      // 6. PROGRAMARE SERVICE SEBEȘ
-      if (lower.includes('programare') || lower.includes('service') || lower.includes('sebes') || lower.includes('sebeș') || lower.includes('adresa') || lower.includes('orar')) {
-        return `
-          <div>🔧 <strong>DM Auto Garage &middot; Sebeș</strong></div>
-          <div>📍 <strong>Adresă:</strong> Str. Călărași Nr. 69A, Sebeș, Jud. Alba</div>
-          <div>🕒 <strong>Program:</strong> Luni – Vineri, 08:00 – 17:00</div>
-          <div>📞 <strong>Telefon / WhatsApp:</strong> 0758 430 905</div>
-          <div>Apasă butonul verde de mai jos ca să ne trimiți mașina selectată și ziua dorită pentru programare!</div>`;
-      }
-
-      // 7. PREȚ / OFERTĂ / TRANSPORT / STOC
-      if (lower.includes('pret') || lower.includes('preț') || lower.includes('cost') || lower.includes('oferta') || lower.includes('ofertă') || lower.includes('pachet') || lower.includes('transport') || lower.includes('livrare') || lower.includes('stoc')) {
-        return `
-          <div>📦 <strong>Informații comenzi &amp; livrare DM Auto:</strong></div>
-          <div>• <strong>Transport gratuit</strong> prin Fan Courier pentru comenzi peste <strong>599 lei</strong>.</div>
-          <div>• Uleiurile <strong>RAVENOL</strong> uzuale sunt pe stoc în depozitul nostru din Sebeș (Partener Oficial Ravenol România).</div>
-          <div>• Filtrele <strong>MANN-FILTER</strong> și <strong>MAHLE</strong> se verifică exact pe seria VIN pentru 0% risc de retur.</div>
-          <div>Scrie-mi seria VIN (17 caractere) sau apasă <strong>„Transferă pe WhatsApp real”</strong> și îți facem oferta exactă de pachet!</div>`;
-      }
-
-      // 8. MANN VS MAHLE / RAVENOL
-      if (lower.includes('mann') || lower.includes('mahle') || lower.includes('ravenol')) {
-        return `
-          <div>🏆 Atât <strong>MANN-FILTER</strong> cât și <strong>MAHLE</strong> sunt furnizori de primă echipare (OEM) cu calitate excelentă — poți comuta instant între ele chiar în cardul de filtre din stânga!</div>
-          <div>Pentru ulei, <strong>RAVENOL (Made in Germany)</strong> folosește tehnologia USVO® (PAO) pentru stabilitate superioară la temperaturi extreme și protecție DPF/GPF.</div>`;
-      }
-
-      // 9. FALLBACK INTELIGENT
-      return `
-        <div>Am notat mesajul tău! Ca să îți dau răspunsul exact, îmi poți scrie:</div>
-        <div>• <strong>Modelul sau codul motor</strong> (ex: <em>BMW 320d N47</em>, <em>Golf 7 CRLB</em>, <em>Duster K9K</em>)</div>
-        <div>• <strong>Seria de șasiu (VIN - 17 caractere)</strong> pentru verificare exactă</div>
-        <div>• Sau apasă direct butonul <strong>„Transferă pe WhatsApp real”</strong> de jos ca să vorbești cu echipa DM Auto.</div>`;
-    }
-
-    function transferToRealWhatsApp() {
-      const lines = [
-        'Bună ziua DM Auto! Vin din Configuratorul Ulei & Filtre (Asistent AI):',
-        ''
-      ];
-      if (currentVehicle) {
-        lines.push(`Auto selectat: ${currentVehicle.title} (${currentVehicle.model})`);
-        lines.push(`Cod motor: ${currentCode}`);
-      }
-      lines.push(`Preferință filtre: ${currentFilterBrand === 'MANN' ? 'MANN-FILTER' : 'MAHLE'}`);
-      if (waAiDetectedVin) {
-        lines.push(`Serie șasiu (VIN): ${waAiDetectedVin}`);
-      } else {
-        lines.push('Serie șasiu (VIN): ');
-      }
-      if (waAiLastUserMsg) {
-        lines.push(`Mesaj: ${waAiLastUserMsg}`);
-      }
-      window.open(`https://wa.me/40758430905?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
-    }
+    syncCartUI();
   </script>
 </body>
 </html>
