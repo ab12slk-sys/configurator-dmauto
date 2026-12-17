@@ -602,6 +602,7 @@
     const DATA_BRANDS_URL = 'data/brands.json';
     const DATA_PRODUCTS_URL = 'data/products.json';
     const DATA_SEARCH_INDEX_URL = 'data/search_index.json';
+    const DATA_ADDONS_URL = 'data/addons.json';
     const DATA_BRAND_BASE = 'data/brands/';
     const STOC_LIVE_URL = 'https://raw.githubusercontent.com/ab12slk-sys/dmautoravenol/main/stoc_live.json';
 
@@ -676,6 +677,8 @@
     let searchIndexEntries = null;
     let searchIndexLoaded = false;
     let searchIndexFailed = false;
+    let addonsData = null;
+    let fuelAddonOverride = null; // null | 'diesel' | 'petrol'
 
     let currentBrand = null;
     let currentModel = null;
@@ -1145,6 +1148,7 @@
         currentModel = modelObj;
         if (!currentType || String(currentType.id) !== String(typeObj.id)) {
           expandedSections.clear();
+          fuelAddonOverride = null;
         }
         currentType = typeObj;
         currentCode = activeCode;
@@ -1861,7 +1865,7 @@
             ${interval ? `<div class="text-xs text-dm-muted mt-0.5 mb-3">${escapeHtml(interval)}</div>` : '<div class="mb-2.5"></div>'}
             ${buildUseProductListHtml(u, motorComp, 'motor', sectionKey)}
           </div>`;
-      }).join('');
+      }).join('') + buildMotorAddonsHtml();
     }
 
     function renderSideComponentCard(comp, compType, compIdx) {
@@ -1913,6 +1917,7 @@
           ${capBlock}
           ${extraLines.length > 0 ? `<div class="text-[11px] text-dm-muted mb-3">${escapeHtml(extraLines.join(' · '))}</div>` : '<div class="mb-2"></div>'}
           ${usesHtml || `<div class="text-xs text-dm-muted italic">Fără recomandare Ravenol asociată.</div>`}
+          ${compType === 'coolant' ? buildCoolantAddonsHtml() : ''}
           ${autoBadge}
         </section>`;
     }
@@ -1968,7 +1973,7 @@
               ✉️ Trimite pe Email
             </a>
           </div>
-        </div>`;
+        </div>` + buildFuelAddonsHtml();
     }
 
     function renderCurrentVehicle(updateHash = false) {
@@ -2004,6 +2009,238 @@
         const hash = `#${encodeURIComponent(currentBrand.slug)}/${encodeURIComponent(currentModel.id)}/${encodeURIComponent(currentType.id)}`;
         try { history.replaceState(null, '', hash); } catch (e) { window.location.hash = hash; }
       }
+    }
+
+    // =========================================================================
+    // 9B. RECOMANDĂRI ADITIVI (MOTOR, COMBUSTIBIL DIESEL/BENZINĂ, ANTIGEL)
+    // =========================================================================
+    function enrichAddonItem(addon) {
+      const price = Number(addon.price) || 0;
+      const st = getPackStockInfo(addon);
+      const sku = String(addon.sku || addon.code);
+      const enriched = {
+        sku,
+        code: String(addon.code || ''),
+        title: addon.title || addon.name || sku,
+        name: addon.name || `${addon.title || sku} (${addon.label || 'buc'})`,
+        label: addon.label || 'buc',
+        l: Number(addon.l) || 0.3,
+        unit: (addon.unit || 'l').toLowerCase(),
+        price,
+        url: addon.url || `https://www.dmauto.ro/cautare?q=${encodeURIComponent(addon.title || sku)}`,
+        img: addon.img || '',
+        promo: false,
+        stocKey: addon.stoc_key || '',
+        inStock: price > 0 && st.inStock,
+        liveQty: st.qty,
+        stockTracked: st.tracked,
+        cat: addon.cat || 'Aditiv Ravenol',
+        note: addon.note || ''
+      };
+      if (price > 0) packRegistry.set(sku, enriched);
+      return enriched;
+    }
+
+    function buildAddonRowHtml(addon, compType) {
+      const pk = enrichAddonItem(addon);
+      const vehName = getActiveVehicleLabel();
+
+      if (pk.price <= 0) {
+        const msg = [
+          'Bună ziua DM Auto! Doresc ofertă pentru:',
+          `• Produs: ${pk.name} (cod ${pk.code})`,
+          `• Auto: ${vehName}${currentCode ? ` · Cod motor ${currentCode}` : ''}`
+        ].join('\n');
+        return `
+          <div class="bg-dm-bg/50 border border-dm-border/75 rounded-xl p-2.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${buildThumbHtml(pk.img, compType, true)}
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-gray-200 leading-snug">${escapeHtml(pk.title)} <span class="text-dm-muted font-semibold">(${escapeHtml(pk.label)})</span></div>
+                <div class="text-[10px] text-dm-muted mt-0.5">Disponibil la cerere</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="${buildWaUrl(msg)}" target="_blank" rel="noopener noreferrer"
+                 class="text-[10px] font-bold bg-dm-wa/15 hover:bg-dm-wa text-dm-wa hover:text-dm-darkText border border-dm-wa/40 px-2.5 py-1 rounded-full transition">WhatsApp</a>
+              <a href="${buildMailtoUrl(`Ofertă ${pk.name}`, msg)}"
+                 class="text-[10px] font-bold text-gray-200 hover:bg-dm-border border border-dm-borderHover px-2.5 py-1 rounded-full transition">Email</a>
+            </div>
+          </div>`;
+      }
+
+      const existing = getCartItem(pk.sku);
+      const isInCart = Boolean(existing);
+      const stText = pk.stockTracked
+        ? (pk.inStock ? `Stoc: ${pk.liveQty}` : 'Stoc epuizat')
+        : (pk.inStock ? 'Disponibil' : 'Stoc epuizat');
+
+      let actionHtml = '';
+      if (!pk.inStock) {
+        const msg = `Bună ziua DM Auto! Când revine pe stoc ${pk.name} (cod ${pk.sku})?`;
+        actionHtml = `
+          <a href="${buildWaUrl(msg)}" target="_blank" rel="noopener noreferrer"
+             class="text-[10px] font-bold text-gray-300 hover:text-dm-wa border border-dm-borderHover hover:border-dm-wa/50 px-2.5 py-1 rounded-full transition whitespace-nowrap">Întreabă</a>`;
+      } else if (isInCart) {
+        const atMax = pk.stockTracked && existing.qty >= pk.liveQty;
+        actionHtml = `
+          <div class="inline-flex items-center bg-dm-yellow/15 border border-dm-yellow rounded-full p-0.5 shrink-0">
+            <button type="button" data-action="qty-delta" data-sku="${escapeHtml(pk.sku)}" data-delta="-1"
+                    class="w-6 h-6 rounded-full bg-dm-bg hover:bg-dm-yellow hover:text-dm-darkText text-white font-black text-xs flex items-center justify-center transition">−</button>
+            <span class="px-2 text-xs font-black text-dm-yellow min-w-[20px] text-center">${existing.qty}</span>
+            <button type="button" data-action="qty-delta" data-sku="${escapeHtml(pk.sku)}" data-delta="1"
+                    class="w-6 h-6 rounded-full ${atMax ? 'bg-dm-border text-dm-muted cursor-not-allowed' : 'bg-dm-yellow hover:bg-dm-yellowHover text-dm-darkText'} font-black text-xs flex items-center justify-center transition">+</button>
+          </div>`;
+      } else {
+        actionHtml = `
+          <button type="button" data-action="add-pack" data-sku="${escapeHtml(pk.sku)}"
+                  class="inline-flex items-center justify-center bg-dm-yellow hover:bg-dm-yellowHover text-dm-darkText font-extrabold text-[11px] px-3 py-1 rounded-full transition whitespace-nowrap active:scale-95">
+            + Adaugă
+          </button>`;
+      }
+
+      return `
+        <div class="bg-dm-bg/55 border ${isInCart ? 'border-dm-yellow/60' : 'border-dm-border/75'} rounded-xl p-2.5 flex items-center justify-between gap-2.5 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${buildThumbHtml(pk.img, compType, !pk.inStock)}
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold ${pk.inStock ? 'text-white' : 'text-gray-300'} leading-snug break-words">${escapeHtml(pk.title)}</span>
+                <a href="${escapeHtml(pk.url)}" target="_blank" rel="noopener noreferrer" title="Vezi pe www.dmauto.ro"
+                   class="text-dm-muted hover:text-dm-yellow text-[11px] shrink-0 transition">↗</a>
+              </div>
+              <div class="text-[10px] text-dm-muted mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span class="font-bold text-gray-300">${escapeHtml(pk.label)}</span>
+                <span class="font-black ${pk.inStock ? 'text-dm-yellow' : 'text-gray-400'}">${formatRon(pk.price)} lei</span>
+                <span class="font-semibold ${pk.inStock ? 'text-dm-wa' : 'text-red-400/90'}">${escapeHtml(stText)}</span>
+              </div>
+              ${pk.note ? `<div class="text-[10px] text-dm-muted/90 mt-0.5 leading-snug">${escapeHtml(pk.note)}</div>` : ''}
+            </div>
+          </div>
+          ${actionHtml}
+        </div>`;
+    }
+
+    function buildAddonBundleBtn(items, comboKey, labelText) {
+      const available = items
+        .map(enrichAddonItem)
+        .filter(pk => pk.inStock && pk.price > 0 && (!pk.stockTracked || pk.liveQty > 0));
+      if (available.length < 2) return '';
+      const total = available.reduce((acc, pk) => acc + pk.price, 0);
+      comboRegistry.set(comboKey, available.map(pack => ({ pack, qty: 1 })));
+      return `
+        <button type="button" data-action="add-combo" data-combo-key="${escapeHtml(comboKey)}"
+                class="inline-flex items-center justify-center bg-dm-yellow/15 hover:bg-dm-yellow text-dm-yellow hover:text-dm-darkText border border-dm-yellow/40 font-extrabold text-[10px] sm:text-[11px] px-2.5 py-1 rounded-full transition whitespace-nowrap active:scale-95">
+          + ${escapeHtml(labelText)} (${formatRon(total)} lei)
+        </button>`;
+    }
+
+    function buildMotorAddonsHtml() {
+      const list = addonsData && Array.isArray(addonsData.motor) ? addonsData.motor : [];
+      if (list.length === 0) return '';
+      const rows = list.map(a => buildAddonRowHtml(a, 'oil')).join('');
+      const bundleBtn = buildAddonBundleBtn(list, `addon|motor|${currentType ? currentType.id : '0'}`, 'Adaugă ambele');
+      return `
+        <div class="mt-6 pt-5 border-t border-dm-border">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-dm-yellow">Întreținere recomandată la schimbul de ulei</div>
+              <div class="text-[11px] text-dm-muted mt-0.5">Curățare înainte de schimb + protecție ceramică în uleiul nou</div>
+            </div>
+            ${bundleBtn}
+          </div>
+          <div class="space-y-2">${rows}</div>
+        </div>`;
+    }
+
+    function buildCoolantAddonsHtml() {
+      const list = addonsData && Array.isArray(addonsData.coolant) ? addonsData.coolant : [];
+      if (list.length === 0) return '';
+      const rows = list.map(a => buildAddonRowHtml(a, 'coolant')).join('');
+      return `
+        <div class="mt-4 pt-3.5 border-t border-dm-border/70">
+          <div class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-dm-yellow mb-2">Curățare recomandată înainte de schimb</div>
+          <div class="space-y-2">${rows}</div>
+        </div>`;
+    }
+
+    function detectVehicleFuel() {
+      if (!currentType) return 'unknown';
+      const motorComp = (currentType.c || []).find(c => classifyComponent(c) === 'motor');
+      const tName = (currentType.name || '').toLowerCase();
+      const cCode = (motorComp && motorComp.code ? motorComp.code : '').toLowerCase();
+      const mName = (currentModel && currentModel.name ? currentModel.name : '').toLowerCase();
+
+      const dieselRe = /\b(tdi|sdi|bitdi|dci|blue\s*dci|cdti|hdi|blue\s*hdi|tdci|cdi|jtd|jtdm|multijet|mjet|crdi|d-?4d|d4d|dti|d-?cat|i-?dtec|skyactiv-?d|diesel|ddis|[1-9]\d{2}\s*de?|[1-8]\d{2}d|d[2345]|crdi|d\d\.?\d)\b|\b(n47|b47|n57|m57|m47|om651|om654|om642|om646|k9k|crlb|cxxb|clha|deta|desa|dfga|cbab|cayc|b16dth|b16dte|t7mb|t7ma)\w*\b/i;
+      const petrolRe = /\b(tsi|tfsi|fsi|mpi|gti|tce|sce|vtec|i-?vtec|vti|vvti|vvt-?i|puretech|ecoboost|t-?gdi|gdi|mivec|skyactiv-?g|duratec|eco-?g|lpg|cng|gpl|benzin[aă]?|petrol|t-?jet|tjet|twinair|dig-?t|valvetronic|ehybrid|hybrid|phev|mhev|[1-9]\d{2}\s*i|[1-8]\d{2}i|t[234568])\b|\b(bwa|axx|bpy|czea|h4d|h4m|n20|b48|b58)\w*\b/i;
+      const evRe = /\b(electric|bev|e-?tron|id\.\d|zoe|taycan|ioniq\s*[56])\b/i;
+
+      const checkStr = (txt) => {
+        const d = dieselRe.test(txt);
+        const p = petrolRe.test(txt);
+        if (d && !p) return 'diesel';
+        if (p && !d) return 'petrol';
+        return null;
+      };
+
+      const rType = checkStr(tName);
+      if (rType) return rType;
+      const rCode = checkStr(cCode);
+      if (rCode) return rCode;
+      const rModel = checkStr(mName);
+      if (rModel) return rModel;
+      if (evRe.test(`${tName} ${mName}`) && !motorComp) return 'ev';
+      return 'unknown';
+    }
+
+    function buildFuelAddonsHtml() {
+      if (!addonsData) return '';
+      const dieselList = Array.isArray(addonsData.fuel_diesel) ? addonsData.fuel_diesel : [];
+      const petrolList = Array.isArray(addonsData.fuel_petrol) ? addonsData.fuel_petrol : [];
+      if (dieselList.length === 0 && petrolList.length === 0) return '';
+
+      const detected = detectVehicleFuel();
+      if (detected === 'ev' && !fuelAddonOverride) return '';
+
+      const activeFuel = fuelAddonOverride || (detected === 'unknown' ? 'diesel' : detected);
+      const list = activeFuel === 'petrol' ? petrolList : dieselList;
+      const rows = list.map(a => buildAddonRowHtml(a, 'oil')).join('');
+      const bundleBtn = buildAddonBundleBtn(
+        list,
+        `addon|fuel|${activeFuel}|${currentType ? currentType.id : '0'}`,
+        'Adaugă ambele'
+      );
+
+      const hintTxt = detected === 'diesel'
+        ? 'Detectat: Diesel'
+        : (detected === 'petrol' ? 'Detectat: Benzină' : 'Selectează combustibilul');
+
+      const dBtnCls = activeFuel === 'diesel'
+        ? 'bg-dm-yellow text-dm-darkText'
+        : 'text-dm-muted hover:text-white';
+      const pBtnCls = activeFuel === 'petrol'
+        ? 'bg-dm-yellow text-dm-darkText'
+        : 'text-dm-muted hover:text-white';
+
+      return `
+        <div class="mt-4 pt-4 border-t border-dm-border">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-dm-yellow">Întreținere sistem combustibil</div>
+              <div class="text-[11px] text-dm-muted mt-0.5">Recomandat la schimbul filtrului de combustibil · ${escapeHtml(hintTxt)}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <div class="inline-flex bg-dm-bg border border-dm-border p-0.5 rounded-full" role="group" aria-label="Tip combustibil aditivi">
+                <button type="button" data-action="set-fuel-addon" data-fuel="diesel"
+                        class="px-2.5 py-1 rounded-full text-[10px] font-extrabold transition ${dBtnCls}">Diesel</button>
+                <button type="button" data-action="set-fuel-addon" data-fuel="petrol"
+                        class="px-2.5 py-1 rounded-full text-[10px] font-extrabold transition ${pBtnCls}">Benzină</button>
+              </div>
+              ${bundleBtn}
+            </div>
+          </div>
+          <div class="space-y-2">${rows}</div>
+        </div>`;
     }
 
     // =========================================================================
@@ -2544,6 +2781,10 @@
           currentFilterBrand = btn.dataset.brand === 'MAHLE' ? 'MAHLE' : 'MANN';
           renderFiltersSection();
           break;
+        case 'set-fuel-addon':
+          fuelAddonOverride = btn.dataset.fuel === 'petrol' ? 'petrol' : 'diesel';
+          renderFiltersSection();
+          break;
         case 'load-preset':
           await loadPresetByKey(btn.dataset.key);
           break;
@@ -2609,10 +2850,11 @@
       showLoading(true, 'Se încarcă baza de date Ravenol & stocurile live…');
 
       try {
-        const [brandsRes, productsRes, stocRes] = await Promise.allSettled([
+        const [brandsRes, productsRes, stocRes, addonsRes] = await Promise.allSettled([
           fetch(DATA_BRANDS_URL).then(r => { if (!r.ok) throw new Error(`brands.json HTTP ${r.status}`); return r.json(); }),
           fetch(DATA_PRODUCTS_URL).then(r => { if (!r.ok) throw new Error(`products.json HTTP ${r.status}`); return r.json(); }),
-          fetch(`${STOC_LIVE_URL}?t=${Date.now()}`).then(r => { if (!r.ok) throw new Error(`stoc_live.json HTTP ${r.status}`); return r.json(); })
+          fetch(`${STOC_LIVE_URL}?t=${Date.now()}`).then(r => { if (!r.ok) throw new Error(`stoc_live.json HTTP ${r.status}`); return r.json(); }),
+          fetch(DATA_ADDONS_URL).then(r => { if (!r.ok) throw new Error(`addons.json HTTP ${r.status}`); return r.json(); })
         ]);
 
         if (brandsRes.status !== 'fulfilled' || productsRes.status !== 'fulfilled') {
@@ -2621,6 +2863,7 @@
 
         brandsIndex = Array.isArray(brandsRes.value) ? brandsRes.value : [];
         productsMap = (productsRes.value && typeof productsRes.value === 'object') ? productsRes.value : {};
+        addonsData = (addonsRes.status === 'fulfilled' && addonsRes.value && typeof addonsRes.value === 'object') ? addonsRes.value : null;
 
         if (stocRes.status === 'fulfilled' && stocRes.value && stocRes.value.stoc) {
           stocLiveMap = stocRes.value.stoc;
