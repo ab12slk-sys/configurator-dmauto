@@ -165,7 +165,7 @@
             id="quickSearchInput"
             type="text"
             autocomplete="off"
-            placeholder="Caută rapid după marcă, model sau cod motor (ex: BWA, CRLB, N47, K9K, OM651, Passat)..."
+            placeholder="Caută în toate cele 28.243 motorizări (ex: BWA, CRLB, N47, K9K, OM651, Passat)..."
             class="w-full bg-dm-bg border border-dm-border hover:border-dm-borderHover focus:border-dm-yellow focus:outline-none text-white placeholder-dm-muted text-sm font-medium rounded-xl pl-10 pr-10 py-2.5 transition"
           />
           <button id="clearSearchBtn" type="button" data-action="clear-search"
@@ -601,6 +601,7 @@
     // =========================================================================
     const DATA_BRANDS_URL = 'data/brands.json';
     const DATA_PRODUCTS_URL = 'data/products.json';
+    const DATA_SEARCH_INDEX_URL = 'data/search_index.json';
     const DATA_BRAND_BASE = 'data/brands/';
     const STOC_LIVE_URL = 'https://raw.githubusercontent.com/ab12slk-sys/dmautoravenol/main/stoc_live.json';
 
@@ -671,6 +672,10 @@
     const packRegistry = new Map();     // sku -> enriched pack object (for safe click handling)
     const comboRegistry = new Map();    // comboKey -> [{ pack, qty }]
     const expandedSections = new Set(); // section keys expanded by user
+    let searchIndexPromise = null;
+    let searchIndexEntries = null;
+    let searchIndexLoaded = false;
+    let searchIndexFailed = false;
 
     let currentBrand = null;
     let currentModel = null;
@@ -1236,8 +1241,106 @@
     });
 
     // =========================================================================
-    // 8. QUICK SEARCH (INSTANT PE MĂRCI + CACHE + AUTO-ÎNCĂRCARE HINTURI)
+    // 8. QUICK SEARCH GLOBAL (TOATE MOTORIZĂRILE + FALLBACK PE MĂRCI ÎNCĂRCATE)
     // =========================================================================
+    const QUERY_ALIASES = {
+      vw: 'volkswagen',
+      mb: 'mercedes',
+      merc: 'mercedes',
+      mercedez: 'mercedes'
+    };
+
+    function normalizeSearchText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[-_]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function buildSearchEntriesFromIndex(raw) {
+      const brands = Array.isArray(raw && raw.b) ? raw.b : [];
+      const models = Array.isArray(raw && raw.m) ? raw.m : [];
+      const types = Array.isArray(raw && raw.t) ? raw.t : [];
+      const out = new Array(types.length);
+      let w = 0;
+
+      for (let i = 0; i < types.length; i++) {
+        const row = types[i];
+        const m = models[row[0]];
+        if (!m) continue;
+        const b = brands[m[0]];
+        if (!b) continue;
+
+        const bSlug = b[0];
+        const bName = b[1];
+        const mId = m[1];
+        const mName = m[2];
+        const vCat = m[3] || '1';
+        const tId = row[1];
+        const tName = row[2];
+        const codeRaw = row[3] || '';
+        const codes = codeRaw
+          ? codeRaw.split(/[,;/]+/).map(x => x.trim()).filter(Boolean)
+          : [];
+        const codesNorm = codes.map(c => normalizeSearchText(c));
+        const bNorm = normalizeSearchText(bName);
+        const mNorm = normalizeSearchText(mName);
+        const tNorm = normalizeSearchText(tName);
+        const cNorm = codesNorm.join(' ');
+
+        out[w++] = {
+          slug: bSlug,
+          brand: bName,
+          modelId: mId,
+          modelName: mName,
+          v: vCat,
+          typeId: tId,
+          typeName: tName,
+          codes,
+          codesNorm,
+          bNorm,
+          mNorm,
+          tNorm,
+          cNorm,
+          hay: `${bNorm} ${mNorm} ${tNorm} ${cNorm}`
+        };
+      }
+      out.length = w;
+      return out;
+    }
+
+    function ensureSearchIndex() {
+      if (searchIndexLoaded) return Promise.resolve(true);
+      if (searchIndexFailed) return Promise.resolve(false);
+      if (searchIndexPromise) return searchIndexPromise;
+
+      searchIndexPromise = fetch(DATA_SEARCH_INDEX_URL)
+        .then(r => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        })
+        .then(raw => {
+          searchIndexEntries = buildSearchEntriesFromIndex(raw);
+          searchIndexLoaded = true;
+          const noteEl = document.getElementById('catalogStatusNote');
+          if (noteEl && searchIndexEntries.length > 0 && !noteEl.textContent.includes('Căutare globală')) {
+            noteEl.textContent += ' · Căutare globală activă';
+          }
+          return true;
+        })
+        .catch(err => {
+          console.warn('Fallback fără search_index.json:', err);
+          searchIndexFailed = true;
+          searchIndexPromise = null;
+          return false;
+        });
+
+      return searchIndexPromise;
+    }
+
     function clearQuickSearch() {
       quickSearchInput.value = '';
       clearSearchBtn.classList.add('hidden');
@@ -1246,36 +1349,36 @@
 
     function runSearchInLoadedData(q) {
       const brandMatches = brandsIndex
-        .filter(b => b.name.toLowerCase().includes(q) || b.slug.includes(q))
+        .filter(b => normalizeSearchText(b.name).includes(q) || b.slug.includes(q))
         .slice(0, 6);
 
       const vehicleMatches = [];
       for (const [slug, brandObj] of brandCache.entries()) {
         const bName = brandObj.brand || slug;
         for (const m of brandObj.models || []) {
-          const mLow = (m.name || '').toLowerCase();
+          const mLow = normalizeSearchText(m.name || '');
           for (const t of m.types || []) {
-            const tLow = (t.name || '').toLowerCase();
+            const tLow = normalizeSearchText(t.name || '');
             const codes = extractEngineCodes(t);
-            const codesLow = codes.join(' ').toLowerCase();
+            const codesLow = normalizeSearchText(codes.join(' '));
 
             let score = 0;
-            if (codes.some(c => c.toLowerCase() === q)) score += 100;
+            if (codes.some(c => normalizeSearchText(c) === q)) score += 100;
             else if (codesLow.includes(q)) score += 45;
             if (tLow.includes(q)) score += 25;
             if (mLow.includes(q)) score += 15;
-            if (bName.toLowerCase().includes(q)) score += 5;
+            if (normalizeSearchText(bName).includes(q)) score += 5;
 
             if (score > 0) {
-              // Bonus dacă se potrivesc toate cuvintele introduse
               const parts = q.split(/\s+/).filter(Boolean);
-              const hay = `${bName} ${mLow} ${tLow} ${codesLow}`;
-              if (parts.length > 1 && parts.every(pt => hay.includes(pt))) score += 30;
-              else if (parts.length > 1 && !parts.every(pt => hay.includes(pt))) continue;
+              const hay = `${normalizeSearchText(bName)} ${mLow} ${tLow} ${codesLow}`;
+              if (parts.length > 1 && parts.every(pt => hay.includes(pt) || (QUERY_ALIASES[pt] && hay.includes(QUERY_ALIASES[pt])))) score += 30;
+              else if (parts.length > 1) continue;
 
               vehicleMatches.push({
                 score, slug, brand: bName,
                 modelId: m.id, modelName: m.name,
+                v: String(m.v || '1'),
                 typeId: t.id, typeName: t.name,
                 codes
               });
@@ -1287,8 +1390,82 @@
       return { brandMatches, vehicleMatches: vehicleMatches.slice(0, 28) };
     }
 
+    function runGlobalSearch(rawQ, maxResults = 30) {
+      const qNorm = normalizeSearchText(rawQ);
+      if (!qNorm) return { brandMatches: [], vehicleMatches: [], totalMatches: 0 };
+
+      const brandMatches = brandsIndex
+        .filter(b => {
+          const bn = normalizeSearchText(b.name);
+          return bn.includes(qNorm) || b.slug.includes(qNorm) || (QUERY_ALIASES[qNorm] && bn.includes(QUERY_ALIASES[qNorm]));
+        })
+        .slice(0, 5);
+
+      if (!searchIndexLoaded || !searchIndexEntries) {
+        const fb = runSearchInLoadedData(qNorm);
+        return {
+          brandMatches: fb.brandMatches,
+          vehicleMatches: fb.vehicleMatches,
+          totalMatches: fb.vehicleMatches.length
+        };
+      }
+
+      const tokens = qNorm.split(' ').filter(Boolean);
+      const expanded = tokens.map(tok => ({ tok, alt: QUERY_ALIASES[tok] || '' }));
+      const matches = [];
+      let totalMatches = 0;
+
+      for (let i = 0; i < searchIndexEntries.length; i++) {
+        const e = searchIndexEntries[i];
+        let ok = true;
+        for (let k = 0; k < expanded.length; k++) {
+          const tk = expanded[k];
+          if (!e.hay.includes(tk.tok) && !(tk.alt && e.hay.includes(tk.alt))) {
+            ok = false;
+            break;
+          }
+        }
+        if (!ok) continue;
+
+        totalMatches++;
+        let score = 0;
+        if (expanded.length === 1) {
+          const tk = expanded[0];
+          if (e.codesNorm.some(cn => cn === tk.tok)) score += 140;
+          else if (e.codesNorm.some(cn => cn.startsWith(tk.tok))) score += 80;
+          else if (e.cNorm.includes(tk.tok)) score += 45;
+          if (e.tNorm.includes(tk.tok)) score += 30;
+          if (e.mNorm.includes(tk.tok)) score += 18;
+          if (e.bNorm.includes(tk.tok) || (tk.alt && e.bNorm.includes(tk.alt))) score += 8;
+        } else {
+          for (let k = 0; k < expanded.length; k++) {
+            const tk = expanded[k];
+            if (e.codesNorm.some(cn => cn === tk.tok)) score += 70;
+            else if (e.cNorm.includes(tk.tok)) score += 25;
+            if (e.tNorm.includes(tk.tok)) score += 18;
+            if (e.mNorm.includes(tk.tok)) score += 12;
+            if (e.bNorm.includes(tk.tok) || (tk.alt && e.bNorm.includes(tk.alt))) score += 6;
+          }
+        }
+        if (e.v === '1') score += 2;
+        matches.push({ score, e });
+      }
+
+      matches.sort((a, b) =>
+        b.score - a.score ||
+        a.e.brand.localeCompare(b.e.brand) ||
+        a.e.typeName.localeCompare(b.e.typeName)
+      );
+
+      return {
+        brandMatches,
+        vehicleMatches: matches.slice(0, maxResults).map(x => x.e),
+        totalMatches
+      };
+    }
+
     function renderSearchDropdown(q, isLoadingMore = false) {
-      const { brandMatches, vehicleMatches } = runSearchInLoadedData(q);
+      const { brandMatches, vehicleMatches, totalMatches } = runGlobalSearch(q, 30);
       const htmlParts = [];
 
       if (brandMatches.length > 0) {
@@ -1307,9 +1484,15 @@
       }
 
       if (vehicleMatches.length > 0) {
-        htmlParts.push(`<div class="px-3.5 py-1.5 bg-dm-bg/70 text-[10px] font-extrabold uppercase tracking-wider text-dm-muted">Motorizări găsite</div>`);
+        const hdrTxt = totalMatches > vehicleMatches.length
+          ? `Motorizări găsite (primele ${vehicleMatches.length} din ${totalMatches.toLocaleString('ro-RO')})`
+          : `Motorizări găsite (${totalMatches.toLocaleString('ro-RO')})`;
+        htmlParts.push(`<div class="px-3.5 py-1.5 bg-dm-bg/70 text-[10px] font-extrabold uppercase tracking-wider text-dm-muted">${escapeHtml(hdrTxt)}</div>`);
         vehicleMatches.forEach(v => {
           const codeTxt = v.codes.length > 0 ? ` · Cod: ${v.codes.slice(0, 4).join(', ')}` : '';
+          const vanBadge = String(v.v) === '2'
+            ? ` <span class="text-[9px] font-bold bg-dm-bg border border-dm-border text-dm-muted px-1 py-0.5 rounded ml-1">&lt;7,5t</span>`
+            : '';
           htmlParts.push(`
             <button type="button" data-action="select-search"
                     data-slug="${escapeHtml(v.slug)}"
@@ -1317,7 +1500,7 @@
                     data-type-id="${escapeHtml(v.typeId)}"
                     class="w-full text-left px-3.5 py-2.5 hover:bg-dm-row transition flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-xs font-bold text-white truncate">${escapeHtml(v.brand)} ${escapeHtml(v.typeName)}</div>
+                <div class="text-xs font-bold text-white truncate">${escapeHtml(v.brand)} ${escapeHtml(v.typeName)}${vanBadge}</div>
                 <div class="text-[11px] text-dm-muted truncate">${escapeHtml(v.modelName)}${escapeHtml(codeTxt)}</div>
               </div>
               <span class="text-[10px] font-extrabold text-dm-yellow shrink-0">Încarcă →</span>
@@ -1326,14 +1509,20 @@
       }
 
       if (isLoadingMore) {
-        htmlParts.push(`<div class="px-3.5 py-2.5 text-[11px] text-dm-muted flex items-center gap-2"><span class="w-3 h-3 border border-dm-border border-t-dm-yellow rounded-full dm-spin inline-block"></span><span>Caut și în celelalte mărci potrivite…</span></div>`);
+        htmlParts.push(`<div class="px-3.5 py-2.5 text-[11px] text-dm-muted flex items-center gap-2"><span class="w-3 h-3 border border-dm-border border-t-dm-yellow rounded-full dm-spin inline-block"></span><span>Se încarcă indexul global de motorizări…</span></div>`);
       } else if (htmlParts.length === 0) {
-        htmlParts.push(`<div class="p-3.5 text-xs text-dm-muted leading-relaxed">Nu am găsit „<strong class="text-gray-200">${escapeHtml(q)}</strong>” în mărcile încărcate. Alege întâi marca din meniul <strong>1. Alege marca…</strong> ca să cauți prin toate modelele și codurile ei motor.</div>`);
+        htmlParts.push(`<div class="p-3.5 text-xs text-dm-muted leading-relaxed">Nu am găsit „<strong class="text-gray-200">${escapeHtml(q)}</strong>”. Încearcă un cod motor (ex: <strong>BWA</strong>, <strong>CRLB</strong>, <strong>N47</strong>, <strong>K9K</strong>, <strong>OM651</strong>) sau model + motor (ex: <strong>Golf 2.0 TDI</strong>).</div>`);
       }
 
       searchResultsBox.innerHTML = htmlParts.join('');
       searchResultsBox.classList.remove('hidden');
     }
+
+    quickSearchInput.addEventListener('focus', () => {
+      if (!searchIndexLoaded && !searchIndexFailed) {
+        ensureSearchIndex();
+      }
+    });
 
     quickSearchInput.addEventListener('input', () => {
       const q = quickSearchInput.value.trim().toLowerCase();
@@ -1347,28 +1536,40 @@
 
       const token = ++lastSearchToken;
       searchDebounceTimer = setTimeout(async () => {
-        const toPrefetch = [];
-        if (q.length >= 2) {
-          for (const hint of SEARCH_BRAND_HINTS) {
-            if (hint.terms.some(t => q.includes(t) || (q.length >= 3 && t.startsWith(q)))) {
-              const bEntry = findBrandEntryByKeys(hint.brandKeys);
-              if (bEntry && !brandCache.has(bEntry.slug) && !toPrefetch.includes(bEntry.slug)) {
-                toPrefetch.push(bEntry.slug);
-              }
-            }
-            if (toPrefetch.length >= 2) break;
+        if (searchIndexLoaded) {
+          renderSearchDropdown(q, false);
+          return;
+        }
+
+        if (!searchIndexFailed) {
+          renderSearchDropdown(q, true);
+          const ok = await ensureSearchIndex();
+          if (token !== lastSearchToken || quickSearchInput.value.trim().toLowerCase() !== q) return;
+          if (ok) {
+            renderSearchDropdown(q, false);
+            return;
           }
         }
 
+        // Fallback pe prefetch dacă search_index.json nu este disponibil
+        const toPrefetch = [];
+        for (const hint of SEARCH_BRAND_HINTS) {
+          if (hint.terms.some(t => q.includes(t) || (q.length >= 3 && t.startsWith(q)))) {
+            const bEntry = findBrandEntryByKeys(hint.brandKeys);
+            if (bEntry && !brandCache.has(bEntry.slug) && !toPrefetch.includes(bEntry.slug)) {
+              toPrefetch.push(bEntry.slug);
+            }
+          }
+          if (toPrefetch.length >= 2) break;
+        }
         renderSearchDropdown(q, toPrefetch.length > 0);
-
         if (toPrefetch.length > 0) {
-          await Promise.allSettled(toPrefetch.map(s => loadBrandData(s)));
+          await Promise.allSettled(toPrefetch.map(sl => loadBrandData(sl)));
           if (token === lastSearchToken && quickSearchInput.value.trim().toLowerCase() === q) {
             renderSearchDropdown(q, false);
           }
         }
-      }, 200);
+      }, 120);
     });
 
     document.addEventListener('click', (e) => {
@@ -2237,24 +2438,35 @@
         return;
       }
 
-      // 7. Search in loaded brands + hinted brand
-      for (const hint of SEARCH_BRAND_HINTS) {
-        if (hint.terms.some(t => q.includes(t))) {
-          const bEntry = findBrandEntryByKeys(hint.brandKeys);
-          if (bEntry && !brandCache.has(bEntry.slug)) {
-            await loadBrandData(bEntry.slug).catch(() => null);
+      // 7. Căutare globală în toate motorizările (cu fallback pe mărcile încărcate)
+      if (!searchIndexLoaded && !searchIndexFailed) {
+        await ensureSearchIndex();
+      }
+      let searchQ = q
+        .replace(/\b(ce|ulei|intra|merge|pentru|la|masina|auto|am|un|o|model|cod|motor|cauta|caută|recomandare|recomandat|cat|cât|litri|vreau)\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (searchQ.length < 2) searchQ = q;
+      if (!searchIndexLoaded) {
+        for (const hint of SEARCH_BRAND_HINTS) {
+          if (hint.terms.some(t => searchQ.includes(t))) {
+            const bEntry = findBrandEntryByKeys(hint.brandKeys);
+            if (bEntry && !brandCache.has(bEntry.slug)) {
+              await loadBrandData(bEntry.slug).catch(() => null);
+            }
+            break;
           }
-          break;
         }
       }
-      const { vehicleMatches } = runSearchInLoadedData(q);
+      const { vehicleMatches, totalMatches } = runGlobalSearch(searchQ, 3);
       if (vehicleMatches.length > 0) {
-        const best = vehicleMatches[0];
-        appendWaMsg(
-          `Am găsit **${best.brand} ${best.typeName}** (${best.modelName}${best.codes.length ? `, cod: ${best.codes.slice(0, 3).join(', ')}` : ''}). Apasă mai jos ca să o încarc:`,
-          'in',
-          `<button type="button" data-action="wa-load-veh" data-slug="${escapeHtml(best.slug)}" data-model-id="${escapeHtml(best.modelId)}" data-type-id="${escapeHtml(best.typeId)}" class="bg-dm-yellow text-dm-darkText font-extrabold text-[11px] px-3 py-1.5 rounded-full">🚗 Încarcă ${escapeHtml(best.brand)} ${escapeHtml(best.typeName.slice(0, 28))}</button>`
-        );
+        const btns = vehicleMatches.map(m =>
+          `<button type="button" data-action="wa-load-veh" data-slug="${escapeHtml(m.slug)}" data-model-id="${escapeHtml(m.modelId)}" data-type-id="${escapeHtml(m.typeId)}" class="block w-full text-left bg-dm-yellow text-dm-darkText font-extrabold text-[11px] px-3 py-1.5 rounded-xl mb-1 last:mb-0">🚗 ${escapeHtml(m.brand)} ${escapeHtml(m.typeName.slice(0, 34))}</button>`
+        ).join('');
+        const lead = totalMatches > 1
+          ? `Am găsit **${totalMatches.toLocaleString('ro-RO')} motorizări** pentru „${searchQ}”. Alege una din primele rezultate:`
+          : `Am găsit **${vehicleMatches[0].brand} ${vehicleMatches[0].typeName}** (${vehicleMatches[0].modelName}${vehicleMatches[0].codes.length ? `, cod: ${vehicleMatches[0].codes.slice(0, 3).join(', ')}` : ''}). Apasă ca să o încarc:`;
+        appendWaMsg(lead, 'in', btns);
         return;
       }
 
@@ -2435,6 +2647,8 @@
 
         // Default: VW Passat 2.0 TFSI (44517)
         await loadPresetByKey('vw-bwa');
+        // Pre-încărcare silențioasă a indexului global în fundal
+        setTimeout(() => { ensureSearchIndex(); }, 800);
       } catch (err) {
         console.error(err);
         showError(err.message || 'Eroare necunoscută la pornirea configuratorului.');
